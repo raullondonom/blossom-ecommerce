@@ -1,0 +1,10 @@
+.env
+.idea/
+.vscode/
+.DS_Store
+target/
+node_modules/
+graphify-out/
+docs/diagrams-src/
+coverage/
+.scannerwork/
