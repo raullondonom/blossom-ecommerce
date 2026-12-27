@@ -1,0 +1,240 @@
+# Architecture
+
+This document describes how Blossom Shop is designed and why. It is updated whenever the design changes.
+
+## 1. Scope
+
+**Included:** registration and login, product catalog with search, product management through the API, shopping cart, order creation and order history. The whole application runs with Docker Compose, and the screens adapt to mobile devices.
+
+**Not included:** payments, shipping, refresh tokens, password recovery and an administration screen. Administrators manage products through the API (Swagger UI).
+
+## 2. Components
+
+| Component | Technology | Responsibility |
+|---|---|---|
+| Web client | React 19, TypeScript, Redux Toolkit, Material UI | Screens, form validation, cart and session |
+| API | Java 21, Spring Boot 4, Spring Security, Spring Data JPA | Business rules, security and persistence |
+| Database | PostgreSQL 17 | Users, products and orders |
+
+The browser calls the API with JSON over HTTP. The API is stateless: each private request carries a JWT. Only the API talks to the database.
+
+With Docker Compose, Nginx serves the web client and forwards `/api` to the API, so the browser uses a single origin.
+
+## 3. Project structure
+
+### Backend: `com.blossom.ecommerce`
+
+Code is grouped by feature, so everything about orders is in one place.
+
+| Package | Contents |
+|---|---|
+| `user` | User entity, registration, login and token creation |
+| `product` | Product entities, search and management |
+| `order` | Order entities, order creation and history |
+| `error` | Application exceptions and the shared error format |
+| `config` | Security, JWT, OpenAPI and demo data |
+
+Inside each feature: controller (HTTP) → service (rules and transactions) → repository (data access). Controllers receive and return DTOs, never entities.
+
+### Frontend: `src`
+
+| Folder | Contents |
+|---|---|
+| `api` | HTTP client, endpoint functions and error conversion |
+| `store` | Redux slices: `auth`, `products`, `cart` and `orders` |
+| `pages` | One component per screen |
+| `components` | Shared pieces such as the layout and the protected route |
+| `types` | Types of the API contract |
+| `utils` | Validation, formatting and URL filters |
+
+## 4. Data model
+
+| Table | Columns |
+|---|---|
+| `users` | `id`, `name`, `email` (unique, lowercase), `password_hash`, `role` |
+| `products` | `id`, `type`, `name`, `description` (optional), `price`, `category`, `weight_kg`, `stock`, `download_url` |
+| `orders` | `id`, `user_id`, `created_at`, `total` |
+| `order_items` | `id`, `order_id`, `product_id`, `product_name`, `unit_price`, `quantity` |
+
+- A user has many orders. An order has one or more items, and each item points to one product.
+- **Inheritance:** `Product` is abstract. `PhysicalProduct` adds weight and stock; `DigitalProduct` adds a download link and has no stock limit. Both live in the `products` table and `type` tells them apart.
+- Each order item keeps the product name and price at the time of purchase, so later changes do not alter past orders.
+- `category` is one of `ELECTRONICS`, `CLOTHING`, `HOME`, `BOOKS` or `SOFTWARE`.
+- Money uses `BigDecimal` in Java and `numeric` in PostgreSQL.
+
+## 5. API contract
+
+Base path: `/api`. Dates are ISO-8601 in UTC.
+
+| Method and path | Access | Success | Errors |
+|---|---|---|---|
+| `POST /auth/register` | Public | 201 | 400, 409 email already registered |
+| `POST /auth/login` | Public | 200 | 400, 401 |
+| `GET /products` | Public | 200 | 400 |
+| `GET /products/{id}` | Public | 200 | 400, 404 |
+| `POST /products` | Admin | 201 | 400, 401, 403 |
+| `PUT /products/{id}` | Admin | 200 | 400, 401, 403, 404, 409 type change |
+| `DELETE /products/{id}` | Admin | 204 | 401, 403, 404, 409 product already ordered |
+| `POST /orders` | Signed in | 201 | 400, 401, 404, 409 not enough stock |
+| `GET /orders` | Signed in | 200 | 401 |
+
+### Registration and login
+
+```json
+{ "name": "Ana Ruiz", "email": "ana@example.com", "password": "secret123" }
+```
+
+Login sends only `email` and `password`. Both return:
+
+```json
+{
+  "token": "eyJ...",
+  "expiresAt": "2026-12-27T20:00:00Z",
+  "user": { "id": 1, "name": "Ana Ruiz", "email": "ana@example.com", "role": "CUSTOMER" }
+}
+```
+
+### Products
+
+`GET /products?name=mouse&category=ELECTRONICS&minPrice=10&maxPrice=50&page=0&size=12&sort=price,asc`
+
+- All parameters are optional and combined with AND. `name` matches any part of the name, ignoring case. Price limits are inclusive.
+- `minPrice` greater than `maxPrice` returns 400.
+- `sort` accepts `id` (default), `name`, `price` or `category`; anything else returns 400. The id breaks ties, so pages never repeat products.
+- `size` is 12 by default. A larger value than 50 becomes 50, and a negative page becomes the first one.
+
+```json
+{
+  "content": [
+    { "id": 1, "type": "PHYSICAL", "name": "Wireless Mouse", "description": "...", "price": 25.90, "category": "ELECTRONICS", "weightKg": 0.120, "stock": 8 },
+    { "id": 2, "type": "DIGITAL", "name": "Photo Editor", "description": "...", "price": 49.00, "category": "SOFTWARE", "weightKg": null, "stock": null }
+  ],
+  "page": { "size": 12, "number": 0, "totalElements": 2, "totalPages": 1 }
+}
+```
+
+Create and update send the same fields without `id`. Digital products also send `downloadUrl`. No product response includes it: only buyers receive it, in their orders. It is required to create a digital product; an update without it keeps the current link.
+
+### Orders
+
+```json
+{ "items": [{ "productId": 1, "quantity": 2 }, { "productId": 2, "quantity": 1 }] }
+```
+
+The client never sends prices, totals or the user. Repeated products are added together. The response is:
+
+```json
+{
+  "id": 7,
+  "createdAt": "2026-12-27T18:05:00Z",
+  "total": 100.80,
+  "items": [
+    { "productId": 1, "productName": "Wireless Mouse", "quantity": 2, "unitPrice": 25.90, "subtotal": 51.80, "downloadUrl": null },
+    { "productId": 2, "productName": "Photo Editor", "quantity": 1, "unitPrice": 49.00, "subtotal": 49.00, "downloadUrl": "https://example.com/editor.zip" }
+  ]
+}
+```
+
+`GET /orders` returns a plain array of these objects, newest first and without pagination.
+
+### Field limits
+
+The API and the forms apply the same limits. A value outside them returns 400.
+
+| Field | Rule |
+|---|---|
+| User `name` | Required, up to 100 characters |
+| `email` | Valid address, up to 254 characters |
+| `password` | From 8 characters to 72 bytes |
+| Product `name` | Required, up to 150 characters |
+| `description` | Optional, up to 2000 characters |
+| `price` | Greater than 0, up to 2 decimals |
+| `weightKg` | Physical products only, greater than 0 |
+| `stock` | Physical products only, 0 or more |
+| `downloadUrl` | Digital products only, up to 500 characters |
+| Order `items` | From 1 to 50 |
+| `quantity` | From 1 to 99 per product, after adding repeated ones |
+
+Fields that belong to the other product type are ignored.
+
+### Errors
+
+Every error uses `application/problem+json`. Validation errors add one message per field:
+
+```json
+{ "title": "Bad Request", "status": 400, "detail": "Validation failed", "errors": { "email": "must be a well-formed email address" } }
+```
+
+Spring Security rejects requests before they reach a controller, so its 401 and 403 responses are configured to use this same format.
+
+## 6. Security
+
+- Passwords are stored with BCrypt, which only supports 72 bytes.
+- Tokens are signed with HS256, last 2 hours and contain the user id and role. The secret comes from `JWT_SECRET` and needs at least 32 bytes; the API does not start without it.
+- The client sends the token only on private requests. Spring Security rejects an expired token with 401 even on public paths, so sending it everywhere would break the catalog and the login.
+- A 401 on a private request ends the session and opens the login screen. A 401 from the login itself only shows a message in the form.
+- Registration always creates a `CUSTOMER`, even if the request includes a role. The `ADMIN` account comes from the demo data.
+- Demo data is loaded only when `DEMO_DATA_ENABLED=true` and the database is empty: `admin@blossom.test`, `customer@blossom.test` and about ten products. Both accounts use the password in `DEMO_PASSWORD`. It is off by default and on in `.env.example`.
+- Login returns the same message for an unknown email and a wrong password.
+- Users only see their own orders: the user id is always taken from the token.
+- CSRF protection is disabled because the API uses no cookies.
+
+## 7. Creating an order
+
+Everything happens in one transaction:
+
+1. Add together the repeated products.
+2. Lock the products in the database, always ordered by id to avoid deadlocks.
+3. Check and decrease the stock. Digital products skip this step.
+4. Save the order with the current names and prices.
+
+If any product fails, nothing is saved. When two people buy the last unit, the second one waits for the lock and then receives 409.
+
+## 8. Screens
+
+| Path | Screen | Access |
+|---|---|---|
+| `/` | Product list with filters | Public |
+| `/products/:id` | Product detail | Public |
+| `/cart` | Shopping cart and checkout | Public, checkout requires login |
+| `/orders` | Order history | Signed in |
+| `/login`, `/register` | Login and registration | Public |
+
+- Private screens redirect to login and return to the original page afterwards.
+- Filters and page number live in the URL, so a search can be shared and the back button works.
+- Session and cart are stored in the browser. When the session expires the cart is kept; it is emptied on logout or after a purchase.
+- The cart stores product ids and quantities. Opening `/cart` reads the products again, so prices and stock are current, and products that no longer exist are marked.
+- If an order fails, the cart is kept and the API message is shown.
+- Every screen that loads data handles loading, error and empty states.
+
+## 9. Testing
+
+| Level | Tools | Focus |
+|---|---|---|
+| Backend unit | JUnit, Mockito | Stock, order and login rules |
+| Backend integration | MockMvc, H2 | Endpoints, permissions and concurrent purchases |
+| Frontend | Vitest, Testing Library | Forms, cart, session and error states |
+| End to end | Playwright | Full purchase and protected page |
+
+The target is at least 80% line and branch coverage in the backend and in the frontend, enforced by each build. H2 does not lock rows exactly like PostgreSQL, so concurrent purchases are also checked by hand against the PostgreSQL container.
+
+## 10. Decisions
+
+| Decision | Reason | Cost |
+|---|---|---|
+| Single table for products | Simple searches without joins | Columns of each type must allow nulls, so the API validates them |
+| Database lock for stock | The second buyer gets a clear answer without retries | Purchases of the same product wait for each other |
+| Price copied to the order | History stays correct | Some repeated data |
+| JWT without server sessions | Simple and easy to scale | A token cannot be revoked before it expires |
+| Session in `localStorage` | Survives page reloads | A script injection could read the token, so it is short-lived |
+| Material UI | Accessible components ready to use | Larger download |
+| Redux Toolkit | Session, cart and catalog are shared by several screens | More structure than local state |
+| H2 in tests | Tests run without Docker | Needs an extra check on PostgreSQL |
+| Schema generated by Hibernate | Enough for this project | Production would need versioned migrations such as Flyway |
+
+## 11. Known limitations
+
+- An administrator who edits stock while someone buys the same product can overwrite that purchase's decrease.
+- If the connection fails right after an order is created, trying again can duplicate it.
+- If a price changes while the cart is open, the order uses the new price. The confirmation shows the real total.
+- There is no limit on login attempts.

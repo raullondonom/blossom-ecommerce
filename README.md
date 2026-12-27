@@ -38,6 +38,10 @@ cd frontend && npm test
 
 Swagger UI: http://localhost:8080/swagger-ui.html
 
+## Architecture
+
+Components, data model, API contract and security: [docs/architecture.md](docs/architecture.md).
+
 ## Design decisions
 
 TODO
