@@ -15,6 +15,18 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  data:
+    web:
+      pageable:
+        default-page-size: 12
+        max-page-size: 50
+  jackson:
+    # Rejects values that would be changed silently, such as stock 1.5 becoming 1 or category 0 becoming the first one
+    deserialization:
+      accept-float-as-int: false
+    datatype:
+      enum:
+        fail-on-numbers-for-enums: true
   jpa:
     open-in-view: false
     hibernate:

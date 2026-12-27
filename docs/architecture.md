@@ -154,10 +154,10 @@ The API and the forms apply the same limits. A value outside them returns 400.
 | `password` | From 8 characters to 72 bytes |
 | Product `name` | Required, up to 150 characters |
 | `description` | Optional, up to 2000 characters |
-| `price` | Greater than 0, up to 2 decimals |
-| `weightKg` | Physical products only, greater than 0 |
+| `price` | Greater than 0, up to 99999999.99 and 2 decimals |
+| `weightKg` | Physical products only, greater than 0, up to 99999.999 and 3 decimals |
 | `stock` | Physical products only, 0 or more |
-| `downloadUrl` | Digital products only, up to 500 characters |
+| `downloadUrl` | Digital products only, `http` or `https` address up to 500 characters |
 | Order `items` | From 1 to 50 |
 | `quantity` | From 1 to 99 per product, after adding repeated ones |
 
