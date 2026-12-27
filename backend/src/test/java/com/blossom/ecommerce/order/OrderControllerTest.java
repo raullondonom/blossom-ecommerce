@@ -112,6 +112,30 @@ class OrderControllerTest {
 	}
 
 	@Test
+	void purchaseTakesTheStockUntilItRunsOut() throws Exception {
+		buy(ana, items(mouse.getId(), 7)).andExpect(status().isCreated());
+		buy(ana, items(mouse.getId(), 2)).andExpect(status().isConflict());
+		assertThat(stockOf(mouse)).isEqualTo(1);
+
+		buy(ana, items(mouse.getId(), 1)).andExpect(status().isCreated());
+		assertThat(stockOf(mouse)).isZero();
+		buy(ana, items(editor.getId(), 99)).andExpect(status().isCreated());
+	}
+
+	@Test
+	void orderWithoutEnoughStockLeavesTheOtherProductsUntouched() throws Exception {
+		PhysicalProduct soldOut = products.save(new PhysicalProduct("Keyboard", null, BigDecimal.TEN,
+				Category.ELECTRONICS, BigDecimal.ONE, 0));
+
+		buy(ana, """
+				{"items":[{"productId":%d,"quantity":1},{"productId":%d,"quantity":1}]}"""
+				.formatted(mouse.getId(), soldOut.getId())).andExpect(status().isConflict());
+
+		assertThat(stockOf(mouse)).isEqualTo(8);
+		assertThat(orders.count()).isZero();
+	}
+
+	@Test
 	void soldProductCannotBeDeleted() throws Exception {
 		buy(ana, items(mouse.getId(), 1)).andExpect(status().isCreated());
 
@@ -141,6 +165,10 @@ class OrderControllerTest {
 	})
 	void invalidOrderIsRejected(String json) throws Exception {
 		buy(ana, json.replace("ID", mouse.getId().toString())).andExpect(status().isBadRequest());
+	}
+
+	private int stockOf(PhysicalProduct product) {
+		return ((PhysicalProduct) products.findById(product.getId()).orElseThrow()).getStock();
 	}
 
 	private String items(Long productId, int quantity) {

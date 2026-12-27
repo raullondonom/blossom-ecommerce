@@ -31,7 +31,7 @@ public class OrderService {
 		this.users = users;
 	}
 
-	/** Creates an order with the current names and prices. If any product fails, nothing is saved. */
+	/** Creates an order with the current names and prices, and takes the stock. If any product fails, nothing is saved. */
 	@Transactional
 	public OrderResponse create(Long userId, OrderRequest request) {
 		// A valid token can outlive its account, for example after the database is recreated.
@@ -47,6 +47,7 @@ public class OrderService {
 			if (product == null) {
 				throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Product %d not found".formatted(productId));
 			}
+			product.decreaseStock(quantity);
 			order.addItem(product, quantity);
 		});
 		return OrderResponse.from(orders.save(order));

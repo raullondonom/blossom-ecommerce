@@ -48,6 +48,9 @@ public abstract class Product {
 
 	public abstract ProductType getType();
 
+	/** Takes the units of a purchase. Each type decides whether stock limits it. */
+	public abstract void decreaseStock(int quantity);
+
 	protected final void updateDetails(String name, String description, BigDecimal price, Category category) {
 		this.name = name;
 		this.description = description;

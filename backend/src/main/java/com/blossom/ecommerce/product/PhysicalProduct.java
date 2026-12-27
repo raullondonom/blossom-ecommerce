@@ -6,6 +6,9 @@ import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
 /** Product that is shipped and has limited stock. Its columns are nullable because digital products share the table. */
 @Entity
 @DiscriminatorValue("PHYSICAL")
@@ -37,6 +40,16 @@ public class PhysicalProduct extends Product {
 	@Override
 	public ProductType getType() {
 		return ProductType.PHYSICAL;
+	}
+
+	/** Rejects the purchase when there are not enough units. */
+	@Override
+	public void decreaseStock(int quantity) {
+		if (quantity > stock) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT,
+					"Not enough stock of '%s': %d requested, %d available".formatted(getName(), quantity, stock));
+		}
+		stock -= quantity;
 	}
 
 	public BigDecimal getWeightKg() {

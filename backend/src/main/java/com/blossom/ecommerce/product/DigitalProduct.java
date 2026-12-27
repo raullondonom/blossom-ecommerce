@@ -33,6 +33,11 @@ public class DigitalProduct extends Product {
 		return ProductType.DIGITAL;
 	}
 
+	/** Does nothing: a download never runs out. */
+	@Override
+	public void decreaseStock(int quantity) {
+	}
+
 	public String getDownloadUrl() {
 		return downloadUrl;
 	}
