@@ -2,6 +2,7 @@ package com.blossom.ecommerce.product;
 
 import java.util.Set;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -77,9 +78,16 @@ public class ProductService {
 		return ProductResponse.from(product);
 	}
 
+	/** Deletes a product that was never sold. The order history still needs the sold ones. */
 	@Transactional
 	public void delete(Long id) {
 		products.delete(find(id));
+		try {
+			// The foreign key decides, so an order created at the same time is also detected.
+			products.flush();
+		} catch (DataIntegrityViolationException sold) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "Product %d has orders".formatted(id), sold);
+		}
 	}
 
 	/** Adds the id as the last criterion, so products with equal values never repeat between pages. */
