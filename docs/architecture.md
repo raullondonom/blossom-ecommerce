@@ -105,7 +105,7 @@ Login sends only `email` and `password`. Both return:
 `GET /products?name=mouse&category=ELECTRONICS&minPrice=10&maxPrice=50&page=0&size=12&sort=price,asc`
 
 - All parameters are optional and combined with AND. `name` matches any part of the name, ignoring case. Price limits are inclusive.
-- `minPrice` greater than `maxPrice` returns 400.
+- `minPrice` greater than `maxPrice` returns 400. Search prices go from 0 to 99999999.99 with up to 2 decimals.
 - `sort` accepts `id` (default), `name`, `price` or `category`; anything else returns 400. The id breaks ties, so pages never repeat products.
 - `size` is 12 by default. A larger value than 50 becomes 50, and a negative page becomes the first one.
 

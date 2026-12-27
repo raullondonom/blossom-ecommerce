@@ -31,8 +31,9 @@ public class ProductController {
 	}
 
 	@GetMapping
-	public PagedModel<ProductResponse> list(@ParameterObject Pageable page) {
-		return new PagedModel<>(productService.list(page));
+	public PagedModel<ProductResponse> search(@Valid @ParameterObject ProductFilter filter,
+			@ParameterObject Pageable page) {
+		return new PagedModel<>(productService.search(filter, page));
 	}
 
 	@GetMapping("/{id}")

@@ -8,6 +8,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.math.BigDecimal;
+import java.net.URI;
+import java.util.List;
+
 import com.blossom.ecommerce.user.Role;
 import com.blossom.ecommerce.user.TokenService;
 import com.blossom.ecommerce.user.User;
@@ -16,6 +20,9 @@ import com.jayway.jsonpath.JsonPath;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -107,6 +114,56 @@ class ProductControllerTest {
 		send(post("/api/products"), admin, MOUSE.replace("\"ELECTRONICS\"", "0"))
 				.andExpect(status().isBadRequest());
 		mockMvc.perform(get("/api/products?page=2147483647")).andExpect(status().isBadRequest());
+	}
+
+	@ParameterizedTest
+	@CsvSource(delimiter = '|', textBlock = """
+			name=MOUSE                                          | Mouse A,Mouse B
+			category=BOOKS                                      | Guide 100%
+			minPrice=10&maxPrice=20                             | Mouse A,Mouse B
+			name=mouse&category=ELECTRONICS&minPrice=20.00      | Mouse B
+			name=%25                                            | Guide 100%
+			name=&category=&minPrice=&maxPrice=&sort=price,desc | Guide 100%,Mouse B,Mouse A
+			""")
+	void searchCombinesTheFilters(String query, String expected) throws Exception {
+		saveBook("Guide 100%", "30");
+		savePhysical("Mouse A", "10");
+		savePhysical("Mouse B", "20");
+
+		assertThat(names(query)).containsExactlyInAnyOrder(expected.split(","));
+	}
+
+	@Test
+	void equalPricesDoNotRepeatBetweenPages() throws Exception {
+		savePhysical("C", "5");
+		savePhysical("A", "10");
+		savePhysical("B", "10");
+
+		assertThat(names("sort=price,desc&size=1&page=0")).containsExactly("A");
+		assertThat(names("sort=price,desc&size=1&page=1")).containsExactly("B");
+		assertThat(names("sort=price,desc&size=1&page=2")).containsExactly("C");
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "minPrice=20&maxPrice=10", "sort=downloadUrl", "category=TOYS", "minPrice=abc", "maxPrice=-1",
+			"minPrice=1e2147483647" })
+	void invalidSearchIsRejected(String query) throws Exception {
+		mockMvc.perform(get("/api/products?" + query)).andExpect(status().isBadRequest());
+	}
+
+	private void savePhysical(String name, String price) {
+		products.save(new PhysicalProduct(name, null, new BigDecimal(price), Category.ELECTRONICS, BigDecimal.ONE, 1));
+	}
+
+	private void saveBook(String name, String price) {
+		products.save(new DigitalProduct(name, null, new BigDecimal(price), Category.BOOKS, "https://example.com/a.pdf"));
+	}
+
+	private List<String> names(String query) throws Exception {
+		String body = mockMvc.perform(get(URI.create("/api/products?" + query)))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+		return JsonPath.read(body, "$.content[*].name");
 	}
 
 	private long create(String json) throws Exception {

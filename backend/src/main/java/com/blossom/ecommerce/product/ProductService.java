@@ -1,5 +1,7 @@
 package com.blossom.ecommerce.product;
 
+import java.util.Set;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -15,20 +17,26 @@ import org.springframework.web.server.ResponseStatusException;
 @Transactional(readOnly = true)
 public class ProductService {
 
+	private static final Set<String> SORTABLE_FIELDS = Set.of("id", "name", "price", "category");
+
 	private final ProductRepository products;
 
 	public ProductService(ProductRepository products) {
 		this.products = products;
 	}
 
-	/** Returns one page of products, ordered by id. */
-	public Page<ProductResponse> list(Pageable page) {
+	/** Returns one page of the products that match every criterion. */
+	public Page<ProductResponse> search(ProductFilter filter, Pageable page) {
+		if (filter.minPrice() != null && filter.maxPrice() != null
+				&& filter.minPrice().compareTo(filter.maxPrice()) > 0) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "minPrice cannot be greater than maxPrice");
+		}
 		// JPA counts the skipped rows with an int, so a larger offset would fail with a 500.
 		if (page.getOffset() > Integer.MAX_VALUE) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Page number is too large");
 		}
-		return products.findAll(PageRequest.of(page.getPageNumber(), page.getPageSize(), Sort.by("id")))
-				.map(ProductResponse::from);
+		PageRequest sortedPage = PageRequest.of(page.getPageNumber(), page.getPageSize(), stableSort(page.getSort()));
+		return products.findAll(ProductSpecifications.matching(filter), sortedPage).map(ProductResponse::from);
 	}
 
 	public ProductResponse get(Long id) {
@@ -72,6 +80,17 @@ public class ProductService {
 	@Transactional
 	public void delete(Long id) {
 		products.delete(find(id));
+	}
+
+	/** Adds the id as the last criterion, so products with equal values never repeat between pages. */
+	private Sort stableSort(Sort requested) {
+		requested.forEach(order -> {
+			if (!SORTABLE_FIELDS.contains(order.getProperty())) {
+				throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+						"Cannot sort by '%s'".formatted(order.getProperty()));
+			}
+		});
+		return requested.and(Sort.by("id"));
 	}
 
 	private Product find(Long id) {
