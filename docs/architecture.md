@@ -20,6 +20,8 @@ The browser calls the API with JSON over HTTP. The API is stateless: each privat
 
 With Docker Compose, Nginx serves the web client and forwards `/api` to the API, so the browser uses a single origin.
 
+![Components](diagrams/01-architecture.svg)
+
 ## 3. Project structure
 
 ### Backend: `com.blossom.ecommerce`
@@ -61,6 +63,10 @@ Inside each feature: controller (HTTP) → service (rules and transactions) → 
 - Each order item keeps the product name and price at the time of purchase, so later changes do not alter past orders.
 - `category` is one of `ELECTRONICS`, `CLOTHING`, `HOME`, `BOOKS` or `SOFTWARE`.
 - Money uses `BigDecimal` in Java and `numeric` in PostgreSQL.
+
+![Domain classes](diagrams/02-domain-classes.svg)
+
+![Database tables](diagrams/03-database.svg)
 
 ## 5. API contract
 
@@ -179,6 +185,8 @@ Spring Security rejects requests before they reach a controller, so its 401 and 
 - Users only see their own orders: the user id is always taken from the token.
 - CSRF protection is disabled because the API uses no cookies.
 
+![Login and private requests](diagrams/04-login-sequence.svg)
+
 ## 7. Creating an order
 
 Everything happens in one transaction:
@@ -189,6 +197,8 @@ Everything happens in one transaction:
 4. Save the order with the current names and prices.
 
 If any product fails, nothing is saved. When two people buy the last unit, the second one waits for the lock and then receives 409.
+
+![Two customers buy the last unit](diagrams/05-create-order-sequence.svg)
 
 ## 8. Screens
 
@@ -206,6 +216,8 @@ If any product fails, nothing is saved. When two people buy the last unit, the s
 - The cart stores product ids and quantities. Opening `/cart` reads the products again, so prices and stock are current, and products that no longer exist are marked.
 - If an order fails, the cart is kept and the API message is shown.
 - Every screen that loads data handles loading, error and empty states.
+
+![Screens and navigation](diagrams/06-screens.svg)
 
 ## 9. Testing
 
