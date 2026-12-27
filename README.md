@@ -12,7 +12,7 @@ Full-stack e-commerce application to manage products, users and orders.
 Requirements: Java 21, Node 20 and Docker.
 
 ```bash
-# 1. Database
+# 1. Database. The first run also creates the keys
 docker compose up -d db
 
 # 2. Backend, http://localhost:8080
@@ -25,7 +25,9 @@ npm install
 npm run dev
 ```
 
-The backend reads `DB_URL`, `DB_USER`, `DB_PASSWORD` and `CORS_ALLOWED_ORIGINS`; the defaults match `docker-compose.yml`. To change them, copy `.env.example` to `.env`. The frontend reads `VITE_API_URL`, see `frontend/.env.example`.
+There is nothing to configure. The first `docker compose up` creates a random database password and token key in `.secrets/`, which git ignores, and later runs keep them. `docker compose down -v` removes the data and starts over.
+
+The database listens on port 15432, so it does not clash with a PostgreSQL already installed on 5432. This and other optional settings are in `.env.example` and `frontend/.env.example`. On a real server, give the backend its own `JWT_SECRET`, `DB_URL`, `DB_USER` and `DB_PASSWORD` as environment variables; they override the generated keys.
 
 ## Tests
 

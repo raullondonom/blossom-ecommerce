@@ -2,9 +2,12 @@ package com.blossom.ecommerce.config;
 
 import java.util.List;
 
+import jakarta.servlet.DispatcherType;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -18,6 +21,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+/** Access rules, CORS and password hashing. */
 @Configuration
 public class SecurityConfig {
 
@@ -28,7 +32,7 @@ public class SecurityConfig {
 			"/swagger-ui.html"
 	};
 
-	// TODO: validate JWT with oauth2ResourceServer and open the auth and product list endpoints.
+	/** Requires a valid token everywhere except on the public paths. CSRF is off because no cookies are used. */
 	@Bean
 	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		return http
@@ -36,8 +40,12 @@ public class SecurityConfig {
 				.cors(Customizer.withDefaults())
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.authorizeHttpRequests(auth -> auth
+						// Without this, the internal error page would turn every error into a 401.
+						.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
 						.requestMatchers(PUBLIC_PATHS).permitAll()
+						.requestMatchers(HttpMethod.POST, "/api/auth/**").permitAll()
 						.anyRequest().authenticated())
+				.oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))
 				.exceptionHandling(errors -> errors
 						.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
 				.build();

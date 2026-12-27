@@ -1,14 +1,43 @@
 services:
+  # Creates random keys on the first run. They live in a volume next to the database, so both
+  # are kept or removed together. The copy in .secrets is for running the backend without Docker
+  setup:
+    image: postgres:17-alpine
+    network_mode: none
+    volumes:
+      - keys:/keys
+      - ./.secrets:/secrets:z
+    entrypoint: ["sh", "-ec"]
+    command:
+      - |
+        for name in DB_PASSWORD JWT_SECRET; do
+          if [ ! -s /keys/$$name ]; then
+            if [ -s /secrets/$$name ]; then
+              cp /secrets/$$name /keys/$$name
+            else
+              od -An -tx1 -N32 /dev/urandom | tr -d ' \n' > /keys/$$name
+              echo "Created $$name"
+            fi
+          fi
+          cp /keys/$$name /secrets/$$name
+          # Same owner as the folder, so the host user can manage the file on Linux
+          chown "$$(stat -c %u:%g /secrets)" /secrets/$$name
+        done
+
   db:
     image: postgres:17-alpine
+    depends_on:
+      setup:
+        condition: service_completed_successfully
     environment:
       POSTGRES_DB: ecommerce
       POSTGRES_USER: ecommerce
-      POSTGRES_PASSWORD: ecommerce
+      POSTGRES_PASSWORD_FILE: /run/secrets/DB_PASSWORD
     ports:
-      - "5432:5432"
+      - "127.0.0.1:${DB_PORT:-15432}:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
+      - keys:/run/secrets:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ecommerce -d ecommerce"]
       interval: 5s
@@ -17,3 +46,4 @@ services:
 
 volumes:
   db-data:
+  keys:
