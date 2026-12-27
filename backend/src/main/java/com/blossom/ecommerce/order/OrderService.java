@@ -38,7 +38,7 @@ public class OrderService {
 		User user = users.findById(userId)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Account no longer exists"));
 		Map<Long, Integer> quantities = mergeQuantities(request.items());
-		Map<Long, Product> found = products.findAllById(quantities.keySet()).stream()
+		Map<Long, Product> found = products.findAllForUpdate(quantities.keySet()).stream()
 				.collect(Collectors.toMap(Product::getId, Function.identity()));
 
 		Order order = new Order(user);

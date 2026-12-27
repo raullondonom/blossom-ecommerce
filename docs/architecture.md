@@ -199,6 +199,8 @@ Everything happens in one transaction:
 
 If any product fails, nothing is saved. When two people buy the last unit, the second one waits for the lock and then receives 409.
 
+Editing a product sets the stock to the value sent. If units are sold while an administrator has the form open, saving it overwrites that change.
+
 ![Two customers buy the last unit](diagrams/05-create-order-sequence.svg)
 
 ## 8. Screens

@@ -8,6 +8,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import com.blossom.ecommerce.product.Category;
 import com.blossom.ecommerce.product.DigitalProduct;
@@ -133,6 +140,24 @@ class OrderControllerTest {
 
 		assertThat(stockOf(mouse)).isEqualTo(8);
 		assertThat(orders.count()).isZero();
+	}
+
+	@Test
+	void simultaneousPurchasesNeverOversell() throws Exception {
+		PhysicalProduct lamp = products.save(new PhysicalProduct("Lamp", null, BigDecimal.TEN, Category.HOME,
+				BigDecimal.ONE, 5));
+		Callable<Integer> purchase = () -> buy(ana, items(lamp.getId(), 1)).andReturn().getResponse().getStatus();
+
+		List<Integer> results = new ArrayList<>();
+		try (ExecutorService buyers = Executors.newFixedThreadPool(10)) {
+			for (Future<Integer> result : buyers.invokeAll(Collections.nCopies(10, purchase))) {
+				results.add(result.get());
+			}
+		}
+
+		assertThat(results).containsOnly(201, 409);
+		assertThat(Collections.frequency(results, 201)).isEqualTo(5);
+		assertThat(stockOf(lamp)).isZero();
 	}
 
 	@Test
