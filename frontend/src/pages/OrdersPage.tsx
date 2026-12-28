@@ -3,15 +3,15 @@ import { useCallback } from 'react'
 import { useLocation } from 'react-router-dom'
 import { OrderCard } from '../components/OrderCard'
 import { PageHeading } from '../components/PageHeading'
-import { EmptyState, LoadError, Loading } from '../components/PageStates'
+import { EmptyState, LoadError } from '../components/PageStates'
+import { OrdersSkeleton } from '../components/Skeletons'
 import { useAppDispatch, useAppSelector } from '../store'
 import { fetchOrders } from '../store/ordersSlice'
 import { formatPrice } from '../utils/format'
 import { useRequest } from '../utils/useRequest'
 
 export function OrdersPage() {
-  const { list, status, error } = useAppSelector((state) => state.orders)
-  const loading = status === 'loading'
+  const { list, complete, status, error } = useAppSelector((state) => state.orders)
   const dispatch = useAppDispatch()
   // The cart sends the id of the order that was just placed.
   const placedId = (useLocation().state as { placedId?: number } | null)?.placedId
@@ -30,10 +30,10 @@ export function OrdersPage() {
         </Alert>
       )}
       {error && <LoadError error={error} onRetry={retry} />}
-      {list?.length === 0 && !error && !loading && <EmptyState message="You have no orders yet." />}
+      {list?.length === 0 && !error && <EmptyState message="You have no orders yet." />}
       {list?.map((order) => <OrderCard key={order.id} order={order} />)}
       {/* After a purchase the new order is already here, while the others are still on their way. */}
-      {loading && !error && <Loading />}
+      {status === 'loading' && !complete && !error && <OrdersSkeleton orders={list ? 1 : 3} />}
     </>
   )
 }

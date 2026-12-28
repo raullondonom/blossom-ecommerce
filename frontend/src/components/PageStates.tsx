@@ -1,19 +1,19 @@
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import CircularProgress from '@mui/material/CircularProgress'
 import Fade from '@mui/material/Fade'
 import Typography from '@mui/material/Typography'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { ApiError } from '../api/errors'
 
-/** Appears only if the answer takes a while, so fast ones do not make it blink. */
-export function Loading() {
+/** Shows the outline of the content only if the answer takes a while, so fast ones do not make it blink. */
+export function Loading({ children }: { children: ReactNode }) {
   return (
-    <Fade in style={{ transitionDelay: '300ms' }}>
-      <Box sx={{ textAlign: 'center', py: 6 }}>
-        <CircularProgress aria-label="Loading" />
+    // The delay is also needed with less motion, and a fade moves nothing.
+    <Fade in disablePrefersReducedMotion style={{ transitionDelay: '300ms' }}>
+      <Box role="progressbar" aria-label="Loading">
+        {children}
       </Box>
     </Fade>
   )

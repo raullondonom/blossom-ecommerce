@@ -7,7 +7,8 @@ import { Link, useLocation, useParams } from 'react-router-dom'
 import { AddToCart } from '../components/AddToCart'
 import { Availability } from '../components/Availability'
 import { PageHeading } from '../components/PageHeading'
-import { LoadError, Loading } from '../components/PageStates'
+import { LoadError } from '../components/PageStates'
+import { ProductDetailSkeleton } from '../components/Skeletons'
 import { useAppDispatch, useAppSelector } from '../store'
 import { fetchProduct } from '../store/productsSlice'
 import { CATEGORY_LABELS, formatPrice } from '../utils/format'
@@ -27,7 +28,7 @@ function ProductDetail({ id }: { id: string }) {
   const { product, error } = detail.id === id ? detail : { product: null, error: null }
   usePageTitle(product?.name ?? 'Product')
   if (error) return <LoadError error={error} onRetry={retry} />
-  if (!product) return <Loading />
+  if (!product) return <ProductDetailSkeleton />
 
   return (
     <Paper sx={{ p: { xs: 2, sm: 3 } }}>

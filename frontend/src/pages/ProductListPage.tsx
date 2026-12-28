@@ -6,9 +6,10 @@ import Typography from '@mui/material/Typography'
 import { useCallback } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { PageHeading } from '../components/PageHeading'
-import { LoadError, Loading } from '../components/PageStates'
+import { LoadError } from '../components/PageStates'
 import { ProductCard } from '../components/ProductCard'
 import { ProductFilterForm } from '../components/ProductFilterForm'
+import { ProductListSkeleton } from '../components/Skeletons'
 import { useAppDispatch, useAppSelector } from '../store'
 import { fetchProducts } from '../store/productsSlice'
 import { filtersOf, pageOf, searchOf, toQuery } from '../utils/productFilters'
@@ -44,10 +45,10 @@ export function ProductListPage() {
       <PageHeading title="Products" />
       <ProductFilterForm />
       {error && <LoadError error={error} onRetry={retry} />}
-      {waiting && !error && <Loading />}
-      <Typography role="status" color="textSecondary" gutterBottom>
+      <Typography role="status" color="textSecondary" gutterBottom sx={{ minHeight: '1.5em' }}>
         {!waiting && !error && summaryOf(results.page.totalElements, toQuery(filters) !== '?')}
       </Typography>
+      {waiting && !error && <ProductListSkeleton />}
       {!waiting && !error && (
         // While a new search loads, the previous results stay on screen, dimmed if it takes a while.
         <Box aria-busy={loading} sx={loading ? { opacity: 0.5, transition: 'opacity 150ms 300ms' } : undefined}>

@@ -13,7 +13,8 @@ afterEach(() => server.reset())
 const auth = { session: sessionOf('Ana'), expired: false }
 
 test('shows each order with its prices and the download of digital products', async () => {
-  server.onGet('/orders').reply(200, [order, { ...order, id: 3 }])
+  server.onGet('/orders').replyOnce(200, [order, { ...order, id: 3 }])
+  server.onGet('/orders').reply(() => new Promise(() => {}))
   renderApp('/orders', { auth })
 
   const newest = within((await screen.findAllByRole('article'))[0])
@@ -22,6 +23,11 @@ test('shows each order with its prices and the download of digital products', as
   expect(newest.getByText('Total: $1,069.80')).toBeInTheDocument()
   expect(newest.getByRole('link', { name: 'Download Photo Editor' })).toHaveAttribute('href', order.items[1].downloadUrl)
   expect(newest.getAllByText('Download')).toHaveLength(1)
+
+  await userEvent.click(screen.getByRole('link', { name: 'Products' }))
+  await userEvent.click(screen.getByRole('link', { name: 'Orders' }))
+  expect(screen.getAllByRole('article')).toHaveLength(2)
+  expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
 })
 
 test('explains an empty history and a failed one', async () => {

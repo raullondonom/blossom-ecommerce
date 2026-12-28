@@ -9,11 +9,13 @@ import { createApiThunk, type RequestStatus } from './createApiThunk'
 interface OrdersState {
   /** Newest first, as the API returns them. Null until the first answer. */
   list: Order[] | null
+  /** False while the list can only have the order that was just placed. */
+  complete: boolean
   status: RequestStatus
   error: ApiError | null
 }
 
-const initialState: OrdersState = { list: null, status: 'idle', error: null }
+const initialState: OrdersState = { list: null, complete: false, status: 'idle', error: null }
 
 export const fetchOrders = createApiThunk('orders/history', (_: void, signal) => getOrders(signal))
 
@@ -29,6 +31,7 @@ const ordersSlice = createSlice({
       .addCase(fetchOrders.fulfilled, (state, { payload }) => {
         state.status = 'succeeded'
         state.list = payload
+        state.complete = true
         state.error = null
       })
       .addCase(fetchOrders.rejected, (state, { payload, meta }) => {
