@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -15,6 +16,7 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.stream.Collectors;
 
 import com.blossom.ecommerce.product.Category;
 import com.blossom.ecommerce.product.DigitalProduct;
@@ -145,18 +147,65 @@ class OrderControllerTest {
 	void simultaneousPurchasesNeverOversell() throws Exception {
 		PhysicalProduct lamp = products.save(new PhysicalProduct("Lamp", null, BigDecimal.TEN, Category.HOME,
 				BigDecimal.ONE, 5));
-		Callable<Integer> purchase = () -> buy(ana, items(lamp.getId(), 1)).andReturn().getResponse().getStatus();
 
-		List<Integer> results = new ArrayList<>();
-		try (ExecutorService buyers = Executors.newFixedThreadPool(10)) {
-			for (Future<Integer> result : buyers.invokeAll(Collections.nCopies(10, purchase))) {
-				results.add(result.get());
-			}
-		}
+		List<Integer> results = buyAtTheSameTime(Collections.nCopies(10, items(lamp.getId(), 1)));
 
 		assertThat(results).containsOnly(201, 409);
 		assertThat(Collections.frequency(results, 201)).isEqualTo(5);
 		assertThat(stockOf(lamp)).isZero();
+	}
+
+	@Test
+	void simultaneousOrdersWithTheSameProductsDoNotBlockEachOther() throws Exception {
+		PhysicalProduct lamp = products.save(new PhysicalProduct("Lamp", null, BigDecimal.TEN, Category.HOME,
+				BigDecimal.ONE, 30));
+		PhysicalProduct chair = products.save(new PhysicalProduct("Chair", null, BigDecimal.TEN, Category.HOME,
+				BigDecimal.ONE, 30));
+		List<String> requests = new ArrayList<>();
+		for (int i = 0; i < 10; i++) {
+			requests.add(items(List.of(lamp.getId(), chair.getId()), 1));
+			requests.add(items(List.of(chair.getId(), lamp.getId()), 1));
+		}
+
+		assertThat(buyAtTheSameTime(requests)).hasSize(20).containsOnly(201);
+		assertThat(stockOf(lamp)).isEqualTo(10);
+		assertThat(stockOf(chair)).isEqualTo(10);
+	}
+
+	@Test
+	void nextPurchaseUsesTheLatestProductData() throws Exception {
+		String admin = accounts.signIn("admin", Role.ADMIN);
+		buy(ana, items(mouse.getId(), 1)).andExpect(status().isCreated());
+
+		mockMvc.perform(put("/api/products/" + mouse.getId()).header("Authorization", admin)
+				.contentType(MediaType.APPLICATION_JSON).content("""
+						{"type":"PHYSICAL","name":"Mouse 2","price":30,"category":"ELECTRONICS","weightKg":1,"stock":1}"""))
+				.andExpect(status().isOk());
+		buy(ana, items(mouse.getId(), 1)).andExpect(status().isCreated())
+				.andExpect(jsonPath("$.items[0].productName").value("Mouse 2"))
+				.andExpect(jsonPath("$.total").value(30));
+		buy(ana, items(mouse.getId(), 1)).andExpect(status().isConflict());
+
+		mockMvc.perform(delete("/api/products/" + editor.getId()).header("Authorization", admin))
+				.andExpect(status().isNoContent());
+		buy(ana, items(editor.getId(), 1)).andExpect(status().isNotFound());
+	}
+
+	@Test
+	void largestOrderIsAcceptedAndOneMoreLineIsNot() throws Exception {
+		List<Long> ids = new ArrayList<>();
+		for (int i = 0; i < 51; i++) {
+			ids.add(products.save(new DigitalProduct("Course " + i, null, new BigDecimal("99999999.99"),
+					Category.SOFTWARE, "https://example.com/course.zip")).getId());
+		}
+
+		buy(ana, items(ids.subList(0, 50), 99))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.items.length()").value(50))
+				.andExpect(jsonPath("$.total").value(494_999_999_950.50));
+		buy(ana, items(ids, 1))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errors.items").exists());
 	}
 
 	@Test
@@ -196,7 +245,26 @@ class OrderControllerTest {
 	}
 
 	private String items(Long productId, int quantity) {
-		return "{\"items\":[{\"productId\":%d,\"quantity\":%d}]}".formatted(productId, quantity);
+		return items(List.of(productId), quantity);
+	}
+
+	private String items(List<Long> productIds, int quantity) {
+		return productIds.stream()
+				.map(id -> "{\"productId\":%d,\"quantity\":%d}".formatted(id, quantity))
+				.collect(Collectors.joining(",", "{\"items\":[", "]}"));
+	}
+
+	private List<Integer> buyAtTheSameTime(List<String> requests) throws Exception {
+		List<Callable<Integer>> purchases = requests.stream()
+				.<Callable<Integer>>map(json -> () -> buy(ana, json).andReturn().getResponse().getStatus())
+				.toList();
+		List<Integer> results = new ArrayList<>();
+		try (ExecutorService buyers = Executors.newFixedThreadPool(10)) {
+			for (Future<Integer> result : buyers.invokeAll(purchases)) {
+				results.add(result.get());
+			}
+		}
+		return results;
 	}
 
 	private ResultActions buy(String token, String json) throws Exception {

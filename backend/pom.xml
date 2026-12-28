@@ -113,6 +113,10 @@
 						<goals>
 							<goal>prepare-agent</goal>
 						</goals>
+						<configuration>
+							<!-- Each run measures only its own tests -->
+							<append>false</append>
+						</configuration>
 					</execution>
 					<execution>
 						<id>report</id>
@@ -134,6 +138,11 @@
 									<limits>
 										<limit>
 											<counter>LINE</counter>
+											<value>COVEREDRATIO</value>
+											<minimum>0.80</minimum>
+										</limit>
+										<limit>
+											<counter>BRANCH</counter>
 											<value>COVEREDRATIO</value>
 											<minimum>0.80</minimum>
 										</limit>
