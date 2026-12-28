@@ -66,7 +66,7 @@ The optional settings are explained in `.env.example` and `frontend/.env.example
 The Docker setup is a demo. On a real server:
 
 - Backend: build it with `./mvnw package` and start it with `java -jar target/ecommerce-0.0.1-SNAPSHOT.jar`, which creates no demo accounts. Set `JWT_SECRET`, `DB_URL`, `DB_USER` and `DB_PASSWORD` as environment variables, and the address of the frontend in `CORS_ALLOWED_ORIGINS`.
-- Frontend: set `VITE_API_URL` to the address of the API, such as `https://api.example.com/api`, run `npm run build` and publish `dist`. The server must return `index.html` for any path that is not a file, as `frontend/nginx.conf` does.
+- Frontend: set `VITE_API_URL` to the address of the API, such as `https://api.example.com/api`, run `npm run build` and publish `dist`. The server must return `index.html` for any path that is not a file, as `frontend/nginx.conf` does. To reuse that file, add the address of the API to its `Content-Security-Policy`, as `connect-src`.
 - First administrator: every account registers as a customer. Run `UPDATE users SET role = 'ADMIN' WHERE email = '...'` in the database and sign in again.
 
 ## Tests

@@ -7,7 +7,10 @@ COPY . .
 ENV VITE_API_URL=/api
 RUN npm run build
 
-FROM nginxinc/nginx-unprivileged:1.30-alpine
+FROM nginx:1.30-alpine
+# Nginx runs without root, so it needs its own folders
+RUN chown -R nginx /var/cache/nginx /run
+USER nginx
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /build/dist /usr/share/nginx/html
 EXPOSE 8080
