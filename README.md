@@ -48,7 +48,7 @@ On a real server, build the backend with `./mvnw package` and start it with `jav
 
 ```bash
 (cd backend && ./mvnw verify)   # fails below 80% line or branch coverage; report in target/site/jacoco
-(cd frontend && npm test)
+(cd frontend && npm run test:coverage)   # report in coverage
 ```
 
 ## API documentation
