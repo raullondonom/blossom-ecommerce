@@ -66,7 +66,7 @@ The optional settings are explained in `.env.example` and `frontend/.env.example
 The Docker setup is a demo. On a real server:
 
 - Backend: build it with `./mvnw package` and start it with `java -jar target/ecommerce-0.0.1-SNAPSHOT.jar`, which creates no demo accounts. Set `JWT_SECRET`, `DB_URL`, `DB_USER` and `DB_PASSWORD` as environment variables, and the address of the frontend in `CORS_ALLOWED_ORIGINS`.
-- Frontend: set `VITE_API_URL` to the address of the API, such as `https://api.example.com/api`, run `npm run build` and publish `dist`.
+- Frontend: set `VITE_API_URL` to the address of the API, such as `https://api.example.com/api`, run `npm run build` and publish `dist`. The server must return `index.html` for any path that is not a file, as `frontend/nginx.conf` does.
 - First administrator: every account registers as a customer. Run `UPDATE users SET role = 'ADMIN' WHERE email = '...'` in the database and sign in again.
 
 ## Tests
@@ -96,6 +96,10 @@ The end-to-end tests (`test:e2e`) need Google Chrome and the shop running in Doc
 ### Code quality
 
 `sonar-project.properties` analyzes the backend and the frontend as one SonarQube project. Run `./mvnw verify dependency:copy-dependencies` from `backend` and `npm run test:coverage` from `frontend`. Then run `sonar-scanner` from the root, with `SONAR_HOST_URL` and `SONAR_TOKEN` set.
+
+The last analysis gives an A in security, reliability and maintainability, with 97.5% coverage and no duplicated code. It leaves 29 maintainability suggestions open. One security warning is marked as a false positive: CSRF protection is off because the API uses no cookies.
+
+![SonarQube summary with the quality gate passed](docs/screenshots/11-sonarqube.png)
 
 ## API
 
@@ -150,7 +154,32 @@ The remaining decisions are in [docs/architecture.md](docs/architecture.md#10-de
 
 ## Demo
 
-TODO: screenshots of registration and login, product list and search, order creation and order history.
+<table>
+<tr>
+<td width="50%"><b>Registration, with validation</b><br><img src="docs/screenshots/01-registration.png" alt="Sign up form with an invalid email and a short password"></td>
+<td width="50%"><b>Login</b><br><img src="docs/screenshots/02-login.png" alt="Log in form"></td>
+</tr>
+<tr>
+<td width="50%"><b>Product list</b><br><img src="docs/screenshots/03-products.png" alt="Product list with filters"></td>
+<td width="50%"><b>Search by category and price</b><br><img src="docs/screenshots/04-search.png" alt="Books up to 30 dollars, from high to low price"></td>
+</tr>
+<tr>
+<td width="50%"><b>Product detail</b><br><img src="docs/screenshots/05-product.png" alt="Detail of a product with its stock and the add to cart button"></td>
+<td width="50%"><b>Cart</b><br><img src="docs/screenshots/06-cart.png" alt="Cart with a physical and a digital product"></td>
+</tr>
+<tr>
+<td width="50%"><b>Order placed</b><br><img src="docs/screenshots/07-order-placed.png" alt="Confirmation of a new order"></td>
+<td width="50%"><b>Order history</b><br><img src="docs/screenshots/08-order-history.png" alt="Two orders, newest first"></td>
+</tr>
+</table>
+
+On a phone:
+
+![Product list, cart and order history on a phone](docs/screenshots/09-mobile.png)
+
+API documentation:
+
+![Swagger UI with the endpoints](docs/screenshots/10-swagger.png)
 
 ## Theoretical questions
 
