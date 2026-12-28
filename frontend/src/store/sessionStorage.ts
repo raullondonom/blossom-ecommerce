@@ -3,11 +3,11 @@ import type { AuthState } from './authSlice'
 import type { AppStore } from './index'
 import { persist, readSaved } from './storage'
 
-const KEY = 'blossom.session'
+export const SESSION_KEY = 'blossom.session'
 
 /** Restores the session, unless it is damaged or has expired. */
 export function loadAuth(): AuthState {
-  const saved = readSaved(KEY) as Partial<Session> | null
+  const saved = readSaved(SESSION_KEY) as Partial<Session> | null
   if (!saved?.token || !saved.expiresAt || !saved.user) {
     return { session: null, expired: false }
   }
@@ -16,5 +16,5 @@ export function loadAuth(): AuthState {
 }
 
 export function persistSession(store: AppStore) {
-  return persist(store, KEY, (state) => state.auth.session)
+  return persist(store, SESSION_KEY, (state) => state.auth.session)
 }

@@ -50,6 +50,10 @@ const cartSlice = createSlice({
     cartClosed: (state) => {
       state.error = null
     },
+    /** Takes the cart that another tab saved. */
+    cartReplaced: (state, { payload }: PayloadAction<CartItem[]>) => {
+      state.items = payload
+    },
     /** Adds one unit, without going over the stock. */
     itemAdded: ({ items }, { payload: product }: PayloadAction<Product>) => {
       const max = maxQuantity(product)
@@ -104,7 +108,7 @@ const cartSlice = createSlice({
       // The cart survives an expired session, but not a logout.
       .addCase(logout, () => emptyCart)
       // The error was about the cart before the change.
-      .addMatcher(isAnyOf(itemAdded, quantityChanged, itemRemoved), (state) => {
+      .addMatcher(isAnyOf(cartReplaced, itemAdded, quantityChanged, itemRemoved), (state) => {
         state.error = null
       })
   },
@@ -116,6 +120,6 @@ const cartSlice = createSlice({
   },
 })
 
-export const { cartClosed, itemAdded, quantityChanged, itemRemoved } = cartSlice.actions
+export const { cartClosed, cartReplaced, itemAdded, quantityChanged, itemRemoved } = cartSlice.actions
 export const { selectCount, selectTotal } = cartSlice.selectors
 export default cartSlice.reducer
