@@ -3,6 +3,11 @@ import { api } from './client'
 
 export interface ProductSearch {
   page: number
+  name?: string
+  category?: string
+  minPrice?: string
+  maxPrice?: string
+  sort?: string
 }
 
 export async function searchProducts(params: ProductSearch, signal: AbortSignal) {
