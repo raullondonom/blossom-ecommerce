@@ -9,4 +9,5 @@ node_modules/
 graphify-out/
 docs/diagrams-src/
 coverage/
+test-results/
 .scannerwork/

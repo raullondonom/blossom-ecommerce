@@ -63,9 +63,12 @@ On a real server, build the backend with `./mvnw package` and start it with `jav
 
 ## Tests
 
+Run `npm install` in `frontend` once before its tests.
+
 ```bash
 (cd backend && ./mvnw verify)   # fails below 80% line or branch coverage; report in target/site/jacoco
 (cd frontend && npm run test:coverage)   # fails below 80% line or branch coverage; report in coverage
+(cd frontend && npm run test:e2e)   # full purchase in Chrome, with the shop running in Docker
 ```
 
 ## API documentation
