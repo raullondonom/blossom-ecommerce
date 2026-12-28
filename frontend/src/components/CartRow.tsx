@@ -36,12 +36,12 @@ export function CartRow({ item, disabled }: { item: CartItem; disabled: boolean 
   }
 
   return (
-    <Box component="li" sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2, py: 2 }}>
-      <Box sx={{ flex: '1 1 200px', overflowWrap: 'anywhere' }}>
-        <Link component={RouterLink} to={`/products/${product.id}`}>
+    <Box component="li" sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: { xs: 1, sm: 2 }, py: 2 }}>
+      <Box sx={{ flex: { xs: '1 0 100%', sm: '1 1 120px' }, overflowWrap: 'anywhere' }}>
+        <Link component={RouterLink} to={`/products/${product.id}`} sx={{ display: 'inline-block', py: 0.5 }}>
           {product.name}
         </Link>
-        <Typography color="text.secondary">{formatPrice(product.price)}</Typography>
+        <Typography color="textSecondary">{formatPrice(product.price)}</Typography>
       </Box>
       <TextField
         type="number"
@@ -54,16 +54,18 @@ export function CartRow({ item, disabled }: { item: CartItem; disabled: boolean 
         error={problem !== null}
         helperText={problem ?? (quantity === max && `Maximum ${max}`)}
         slotProps={{ htmlInput: { min: 1, max, 'aria-label': `Quantity of ${product.name}` } }}
-        sx={{ width: 150 }}
+        sx={{ width: { xs: 100, sm: 150 } }}
       />
-      <Typography sx={{ minWidth: 90, textAlign: 'right' }}>{formatPrice(product.price * quantity)}</Typography>
-      <Button
-        disabled={disabled}
-        aria-label={`Remove ${product.name}`}
-        onClick={() => dispatch(itemRemoved(product.id))}
-      >
-        Remove
-      </Button>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, ml: 'auto' }}>
+        <Typography sx={{ minWidth: { sm: 90 }, textAlign: 'right' }}>{formatPrice(product.price * quantity)}</Typography>
+        <Button
+          disabled={disabled}
+          aria-label={`Remove ${product.name}`}
+          onClick={() => dispatch(itemRemoved(product.id))}
+        >
+          Remove
+        </Button>
+      </Box>
     </Box>
   )
 }

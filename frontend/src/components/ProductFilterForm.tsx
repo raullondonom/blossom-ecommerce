@@ -42,6 +42,7 @@ export function ProductFilterForm() {
     id: name,
     label,
     fullWidth: true,
+    size: 'small' as const,
     value: values[name],
     onChange: (event: ChangeEvent<HTMLInputElement>) =>
       setForm({ values: { ...values, [name]: event.target.value }, errors }),
@@ -79,7 +80,7 @@ export function ProductFilterForm() {
         {(['minPrice', 'maxPrice'] as const).map((name) => (
           <Grid key={name} size={{ xs: 6, md: 4 }}>
             <TextField
-              {...textField(name, name === 'minPrice' ? 'Minimum price' : 'Maximum price')}
+              {...textField(name, name === 'minPrice' ? 'Min price' : 'Max price')}
               slotProps={{ htmlInput: { inputMode: 'decimal' }, formHelperText: { role: 'alert' } }}
               error={Boolean(errors[name])}
               helperText={errors[name]}
@@ -87,7 +88,7 @@ export function ProductFilterForm() {
           </Grid>
         ))}
         <Grid size={{ xs: 12, md: 4 }}>
-          <Stack direction="row" spacing={1} sx={{ height: 56 }}>
+          <Stack direction="row" spacing={1} sx={{ height: 40 }}>
             <Button type="submit" variant="contained" fullWidth>
               Search
             </Button>

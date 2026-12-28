@@ -12,7 +12,7 @@ export function AddToCart({ product }: { product: Product }) {
   const max = maxQuantity(product)
 
   return (
-    <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+    <Stack direction="row" useFlexGap spacing={2} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
       {max > 0 && (
         <Button variant="contained" disabled={inCart >= max} onClick={() => dispatch(itemAdded(product))}>
           Add to cart

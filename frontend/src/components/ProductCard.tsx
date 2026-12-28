@@ -19,7 +19,7 @@ export function ProductCard({ product }: { product: Product }) {
         sx={{ height: '100%' }}
       >
         <CardContent sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-          <Typography variant="overline" color="text.secondary">
+          <Typography variant="overline" color="textSecondary">
             {CATEGORY_LABELS[product.category]}
           </Typography>
           <Typography variant="h6" component="h2" sx={{ flexGrow: 1, overflowWrap: 'anywhere' }}>

@@ -47,7 +47,7 @@ test('filters from the first page, keeps them when the page changes and clears t
   const lastSearch = () => server.history.get.at(-1)?.params
 
   await userEvent.type(await screen.findByLabelText('Name'), ' mug ')
-  await userEvent.type(screen.getByLabelText('Minimum price'), '5')
+  await userEvent.type(screen.getByLabelText('Min price'), '5')
   await userEvent.selectOptions(screen.getByLabelText('Category'), 'Home')
   expect(lastSearch()).toEqual({ name: 'mug', category: 'HOME', minPrice: '5', page: 0 })
 
@@ -63,8 +63,8 @@ test('does not search with a minimum price above the maximum', async () => {
   serveTwoPages()
   renderApp('/')
 
-  await userEvent.type(await screen.findByLabelText('Minimum price'), '50')
-  await userEvent.type(screen.getByLabelText('Maximum price'), '9.5{Enter}')
+  await userEvent.type(await screen.findByLabelText('Min price'), '50')
+  await userEvent.type(screen.getByLabelText('Max price'), '9.5{Enter}')
 
   expect(screen.getByRole('alert')).toHaveTextContent('Must not be lower than the minimum')
   expect(server.history.get).toHaveLength(1)

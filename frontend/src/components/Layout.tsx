@@ -35,23 +35,24 @@ export function Layout() {
           <NavLink to="/" label="Products" />
           <NavLink to="/cart" label={units > 0 ? `Cart (${units})` : 'Cart'} />
           {user && <NavLink to="/orders" label="Orders" />}
-          <Box sx={{ flexGrow: 1 }} />
-          {user ? (
-            <>
-              <Typography noWrap sx={{ maxWidth: 200, mr: 1 }}>
-                {user.name}
-              </Typography>
-              {/* The answer to a purchase must arrive in the same session that sent it. */}
-              <Button color="inherit" disabled={buying} onClick={() => dispatch(logout())}>
-                Log out
-              </Button>
-            </>
-          ) : (
-            <>
-              <NavLink to="/login" label="Log in" state={state} />
-              <NavLink to="/register" label="Sign up" state={state} />
-            </>
-          )}
+          <Box sx={{ display: 'flex', alignItems: 'center', ml: 'auto', minWidth: 0 }}>
+            {user ? (
+              <>
+                <Typography noWrap sx={{ maxWidth: 200, mr: 1 }}>
+                  {user.name}
+                </Typography>
+                {/* The answer to a purchase must arrive in the same session that sent it. */}
+                <Button color="inherit" sx={{ flexShrink: 0 }} disabled={buying} onClick={() => dispatch(logout())}>
+                  Log out
+                </Button>
+              </>
+            ) : (
+              <>
+                <NavLink to="/login" label="Log in" state={state} />
+                <NavLink to="/register" label="Sign up" state={state} />
+              </>
+            )}
+          </Box>
         </Toolbar>
       </AppBar>
       <Container component="main" sx={{ py: 3 }}>

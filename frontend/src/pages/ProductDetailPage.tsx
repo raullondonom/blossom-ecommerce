@@ -30,9 +30,9 @@ function ProductDetail({ id }: { id: string }) {
   if (!product) return <Loading />
 
   return (
-    <Paper sx={{ p: 3 }}>
+    <Paper sx={{ p: { xs: 2, sm: 3 } }}>
       <Stack spacing={2} sx={{ alignItems: 'flex-start', overflowWrap: 'anywhere' }}>
-        <Typography variant="overline" color="text.secondary">
+        <Typography variant="overline" color="textSecondary">
           {CATEGORY_LABELS[product.category]}
         </Typography>
         <PageHeading title={product.name} />
@@ -41,7 +41,7 @@ function ProductDetail({ id }: { id: string }) {
         </Typography>
         <Availability product={product} />
         {product.description && <Typography sx={{ whiteSpace: 'pre-line' }}>{product.description}</Typography>}
-        {product.type === 'PHYSICAL' && <Typography color="text.secondary">Weight: {product.weightKg} kg</Typography>}
+        {product.type === 'PHYSICAL' && <Typography color="textSecondary">Weight: {product.weightKg} kg</Typography>}
         <AddToCart product={product} />
       </Stack>
     </Paper>

@@ -58,7 +58,7 @@ export function CartPage() {
       {items.length === 0 ? (
         <EmptyState message="Your cart is empty." />
       ) : (
-        <Paper sx={{ px: 3, py: 1 }}>
+        <Paper sx={{ px: { xs: 2, sm: 3 }, py: 1 }}>
           <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
             {items.map((item) => (
               <CartRow key={item.product.id} item={item} disabled={sending} />
@@ -69,7 +69,7 @@ export function CartPage() {
             <Typography variant="h6" component="p">
               Total: {formatPrice(total)}
             </Typography>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" color="textSecondary" sx={{ textAlign: 'right' }}>
               Prices and stock are confirmed when you place the order.
             </Typography>
             {error && (
