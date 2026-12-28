@@ -11,3 +11,24 @@ export interface Session {
   expiresAt: string
   user: User
 }
+
+export type Category = 'ELECTRONICS' | 'CLOTHING' | 'HOME' | 'BOOKS' | 'SOFTWARE'
+
+interface ProductData {
+  id: number
+  name: string
+  description: string | null
+  price: number
+  category: Category
+}
+
+/** Only physical products have weight and stock. */
+export type Product =
+  | (ProductData & { type: 'PHYSICAL'; weightKg: number; stock: number })
+  | (ProductData & { type: 'DIGITAL'; weightKg: null; stock: null })
+
+/** One page of results. The page number starts at 0. */
+export interface Page<T> {
+  content: T[]
+  page: { size: number; number: number; totalElements: number; totalPages: number }
+}

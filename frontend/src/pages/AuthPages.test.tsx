@@ -24,7 +24,7 @@ test('login explains the expired session, shows a rejection and then opens the c
 
   server.onPost('/auth/login', { email: 'ana@example.com', password: 'secret123' }).reply(200, sessionOf('Ana'))
   await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
-  expect(await screen.findByRole('heading', { name: 'Product list' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'Products' })).toBeInTheDocument()
 })
 
 test('registration checks the fields before sending and shows the errors of the API', async () => {

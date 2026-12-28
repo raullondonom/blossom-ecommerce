@@ -2,8 +2,9 @@ import { combineReducers, configureStore } from '@reduxjs/toolkit'
 import { useDispatch, useSelector } from 'react-redux'
 import { connectSession } from '../api/client'
 import auth, { sessionExpired } from './authSlice'
+import products from './productsSlice'
 
-const rootReducer = combineReducers({ auth })
+const rootReducer = combineReducers({ auth, products })
 
 export type RootState = ReturnType<typeof rootReducer>
 

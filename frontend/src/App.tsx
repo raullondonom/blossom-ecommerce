@@ -3,13 +3,14 @@ import { Layout } from './components/Layout'
 import { GuestRoute, ProtectedRoute } from './components/SessionRoutes'
 import { LoginPage } from './pages/LoginPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
+import { ProductListPage } from './pages/ProductListPage'
 import { RegisterPage } from './pages/RegisterPage'
 
 export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route path="/" element={<PlaceholderPage title="Product list" />} />
+        <Route path="/" element={<ProductListPage />} />
         <Route path="/products/:id" element={<PlaceholderPage title="Product detail" />} />
         <Route path="/cart" element={<PlaceholderPage title="Shopping cart" />} />
         <Route element={<ProtectedRoute />}>
