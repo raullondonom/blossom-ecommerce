@@ -12,7 +12,8 @@ services:
       - |
         for name in DB_PASSWORD JWT_SECRET; do
           if [ ! -s /keys/$$name ]; then
-            if [ -s /secrets/$$name ]; then
+            # An old token key would accept sessions of the deleted database
+            if [ $$name = DB_PASSWORD ] && [ -s /secrets/$$name ]; then
               cp /secrets/$$name /keys/$$name
             else
               od -An -tx1 -N32 /dev/urandom | tr -d ' \n' > /keys/$$name
@@ -53,6 +54,7 @@ services:
       DB_URL: jdbc:postgresql://db:5432/ecommerce
       DEMO_DATA_ENABLED: ${DEMO_DATA_ENABLED:-true}
       DEMO_PASSWORD: ${DEMO_PASSWORD:-BlossomDemo2026}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
     volumes:
       - keys:/app/.secrets:ro
     healthcheck:

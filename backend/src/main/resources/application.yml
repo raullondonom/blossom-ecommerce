@@ -12,6 +12,9 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:${DB_PORT:15432}/ecommerce}
     username: ${DB_USER:ecommerce}
     password: ${DB_PASSWORD}
+    hikari:
+      # The web gives up after 10 seconds. A longer wait could save an order that the user saw fail
+      connection-timeout: 5000
   web:
     # Error messages stay in English on any computer or browser
     locale: en
