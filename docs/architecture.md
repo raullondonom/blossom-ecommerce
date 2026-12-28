@@ -80,7 +80,7 @@ Base path: `/api`. Dates are ISO-8601 in UTC.
 | `GET /products/{id}` | Public | 200 | 400, 404 |
 | `POST /products` | Admin | 201 | 400, 401, 403 |
 | `PUT /products/{id}` | Admin | 200 | 400, 401, 403, 404, 409 type change |
-| `DELETE /products/{id}` | Admin | 204 | 401, 403, 404, 409 product already ordered |
+| `DELETE /products/{id}` | Admin | 204 | 400, 401, 403, 404, 409 product already ordered |
 | `POST /orders` | Signed in | 201 | 400, 401, 404, 409 not enough stock |
 | `GET /orders` | Signed in | 200 | 401 |
 
@@ -165,7 +165,7 @@ Fields that belong to the other product type are ignored.
 
 ### Errors
 
-Every error of the API uses `application/problem+json`. The only exception is a malformed URL, for example with a double slash, which the server rejects before the application. Validation errors add one message per field:
+Every error of the API uses `application/problem+json`. The only exceptions are rejected before the application: a malformed URL, for example with a double slash, and a request from a web origin that is not allowed, which gets a plain 403. Validation errors add one message per field:
 
 ```json
 { "title": "Bad Request", "status": 400, "detail": "Validation failed", "errors": { "email": "must be a well-formed email address" } }
@@ -226,8 +226,8 @@ Editing a product sets the stock to the value sent. If units are sold while an a
 
 | Level | Tools | Focus |
 |---|---|---|
-| Backend unit | JUnit, Mockito | Stock, order and login rules |
-| Backend integration | MockMvc, H2 | Endpoints, permissions and concurrent purchases |
+| Backend unit | JUnit | Stock rules of each product type |
+| Backend integration | MockMvc, H2 | Endpoints, login and order rules, permissions and concurrent purchases |
 | Frontend | Vitest, Testing Library | Forms, cart, session and error states |
 | End to end | Playwright | Full purchase and protected page |
 

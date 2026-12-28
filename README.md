@@ -42,7 +42,7 @@ There is nothing to configure. The first `docker compose up` creates a random da
 
 The database listens on port 15432, so it does not clash with a PostgreSQL already installed on 5432. This and other optional settings are in `.env.example` and `frontend/.env.example`.
 
-On a real server, build the backend with `./mvnw package` and start it with `java -jar target/ecommerce-0.0.1-SNAPSHOT.jar`, which creates no demo accounts. Give it its own `JWT_SECRET`, `DB_URL`, `DB_USER` and `DB_PASSWORD` as environment variables; they override the generated keys.
+On a real server, build the backend with `./mvnw package` and start it with `java -jar target/ecommerce-0.0.1-SNAPSHOT.jar`, which creates no demo accounts. Give it its own `JWT_SECRET`, `DB_URL`, `DB_USER` and `DB_PASSWORD` as environment variables; they override the generated keys. Every account registers as a customer; to create the first administrator, run `UPDATE users SET role = 'ADMIN' WHERE email = '...'` in the database and sign in again.
 
 ## Tests
 
