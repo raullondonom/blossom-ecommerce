@@ -2,6 +2,9 @@ package com.blossom.ecommerce.order;
 
 import java.util.List;
 
+import com.blossom.ecommerce.config.OpenApiConfig;
+
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
@@ -15,6 +18,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /** Orders of the signed-in user, who is always taken from the token. */
+@SecurityRequirement(name = OpenApiConfig.BEARER)
 @RestController
 @RequestMapping("/api/orders")
 public class OrderController {

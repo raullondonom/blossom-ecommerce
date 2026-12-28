@@ -2,6 +2,9 @@ package com.blossom.ecommerce.product;
 
 import java.net.URI;
 
+import com.blossom.ecommerce.config.OpenApiConfig;
+
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 
 import org.springdoc.core.annotations.ParameterObject;
@@ -41,6 +44,7 @@ public class ProductController {
 		return productService.get(id);
 	}
 
+	@SecurityRequirement(name = OpenApiConfig.BEARER)
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	public ResponseEntity<ProductResponse> create(@Valid @RequestBody ProductRequest request) {
@@ -48,11 +52,13 @@ public class ProductController {
 		return ResponseEntity.created(URI.create("/api/products/" + product.id())).body(product);
 	}
 
+	@SecurityRequirement(name = OpenApiConfig.BEARER)
 	@PutMapping("/{id}")
 	public ProductResponse update(@PathVariable Long id, @Valid @RequestBody ProductRequest request) {
 		return productService.update(id, request);
 	}
 
+	@SecurityRequirement(name = OpenApiConfig.BEARER)
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void delete(@PathVariable Long id) {

@@ -181,7 +181,7 @@ Spring Security rejects requests before they reach a controller, so its 401 and 
 - The client sends the token only on private requests. Spring Security rejects an expired token with 401 even on public paths, so sending it everywhere would break the catalog and the login.
 - A 401 on a private request ends the session and opens the login screen. A 401 from the login itself only shows a message in the form.
 - Registration always creates a `CUSTOMER`, even if the request includes a role. The `ADMIN` account comes from the demo data.
-- Demo data is loaded only when `DEMO_DATA_ENABLED=true` and the database is empty: `admin@blossom.test`, `customer@blossom.test` and about ten products. Both accounts use the password in `DEMO_PASSWORD`, which has a public default written in the README so reviewers can sign in. Docker Compose and `./mvnw spring-boot:run` turn demo data on; it is off in any other case.
+- Demo data is loaded only when `DEMO_DATA_ENABLED=true` and the database is empty: `admin@blossom.test`, `customer@blossom.test` and 14 products, enough for a second page. Both accounts use the password in `DEMO_PASSWORD`, which has a public default written in the README so reviewers can sign in. Docker Compose and `./mvnw spring-boot:run` turn demo data on; it is off in any other case.
 - Login returns the same message for an unknown email and a wrong password.
 - Users only see their own orders: the user id is always taken from the token.
 - CSRF protection is disabled because the API uses no cookies.

@@ -25,9 +25,24 @@ npm install
 npm run dev
 ```
 
+### Demo accounts
+
+An empty database starts with 14 products and two accounts:
+
+| Email | Password | Role |
+|---|---|---|
+| `admin@blossom.test` | `BlossomDemo2026` | Administrator: also creates, edits and deletes products |
+| `customer@blossom.test` | `BlossomDemo2026` | Customer |
+
+`./mvnw spring-boot:run` creates them. Their password is public, so never use that command on a real server.
+
+### Settings
+
 There is nothing to configure. The first `docker compose up` creates a random database password and token key in `.secrets/`, which git ignores, and later runs keep them. `docker compose down -v` removes the data and starts over.
 
-The database listens on port 15432, so it does not clash with a PostgreSQL already installed on 5432. This and other optional settings are in `.env.example` and `frontend/.env.example`. On a real server, give the backend its own `JWT_SECRET`, `DB_URL`, `DB_USER` and `DB_PASSWORD` as environment variables; they override the generated keys.
+The database listens on port 15432, so it does not clash with a PostgreSQL already installed on 5432. This and other optional settings are in `.env.example` and `frontend/.env.example`.
+
+On a real server, build the backend with `./mvnw package` and start it with `java -jar target/ecommerce-0.0.1-SNAPSHOT.jar`, which creates no demo accounts. Give it its own `JWT_SECRET`, `DB_URL`, `DB_USER` and `DB_PASSWORD` as environment variables; they override the generated keys.
 
 ## Tests
 
@@ -39,6 +54,8 @@ cd frontend && npm test
 ## API documentation
 
 Swagger UI: http://localhost:8080/swagger-ui.html
+
+To use the private endpoints, sign in with `POST /api/auth/login`, copy the `token` and paste it in **Authorize**.
 
 ## Architecture
 

@@ -17,6 +17,8 @@
 		<java.version>21</java.version>
 		<springdoc.version>3.3.1</springdoc.version>
 		<jacoco.version>0.8.16</jacoco.version>
+		<!-- Only for "mvnw spring-boot:run": loads the demo data -->
+		<spring-boot.run.profiles>dev</spring-boot.run.profiles>
 	</properties>
 	<dependencies>
 		<dependency>
