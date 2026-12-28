@@ -281,9 +281,9 @@ class ProductControllerTest {
 
 	@ParameterizedTest
 	@ValueSource(strings = { "minPrice=20&maxPrice=10", "sort=downloadUrl", "category=TOYS", "minPrice=abc", "maxPrice=-1",
-			"minPrice=1e2147483647" })
+			"minPrice=1e2147483647", "sort=%25" })
 	void invalidSearchIsRejected(String query) throws Exception {
-		mockMvc.perform(get("/api/products?" + query)).andExpect(status().isBadRequest());
+		mockMvc.perform(get(URI.create("/api/products?" + query))).andExpect(status().isBadRequest());
 	}
 
 	private String digital(String name, String description, String link) {

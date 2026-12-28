@@ -81,6 +81,16 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "The request contains an invalid value");
 	}
 
+	/** Spring cannot decode an order like "?sort=%25". No field contains "%", so any other case is a real failure. */
+	@ExceptionHandler
+	ProblemDetail handle(IllegalArgumentException exception, WebRequest request) {
+		String[] sort = request.getParameterValues("sort");
+		if (sort != null && String.join("", sort).contains("%")) {
+			return validationProblem(Map.of("sort", INVALID_VALUE));
+		}
+		return handle(exception);
+	}
+
 	/** Logs the cause and hides it from the client. */
 	@ExceptionHandler
 	ProblemDetail handle(Exception exception) {

@@ -89,7 +89,7 @@ The end-to-end tests (`test:e2e`) need Google Chrome and the shop running in Doc
 
 | Part | Tests | Lines covered | Branches covered |
 |---|---|---|---|
-| Backend: JUnit and MockMvc | 87 | 99% | 90% |
+| Backend: JUnit and MockMvc | 88 | 99% | 88% |
 | Frontend: Vitest and Testing Library | 37 | 98% | 95% |
 | Full application: Playwright | 2 | | |
 

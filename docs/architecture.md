@@ -165,7 +165,7 @@ Fields that belong to the other product type are ignored.
 
 ### Errors
 
-Every error of the API uses `application/problem+json`. The only exceptions are rejected before the application: a malformed URL, for example with a double slash, and a request from a web origin that is not allowed, which gets a plain 403. Validation errors add one message per field:
+Every error of the API uses `application/problem+json`. The only exceptions are rejected before the application: a malformed or too long URL, a body over 1 MB or a stopped API when Docker is used, where Nginx answers with its own page, and a request from a web origin that is not allowed, which gets a plain 403. Validation errors add one message per field:
 
 ```json
 { "title": "Bad Request", "status": 400, "detail": "Validation failed", "errors": { "email": "must be a well-formed email address" } }
