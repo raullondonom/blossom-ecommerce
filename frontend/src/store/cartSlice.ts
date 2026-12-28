@@ -9,6 +9,7 @@ import { createApiThunk, type RequestStatus } from './createApiThunk'
 /** The product is a copy, updated each time the cart opens. The API confirms price and stock when buying. */
 export interface CartItem {
   product: Product
+  /** Zero while the field is empty. The order cannot be placed until it has a value. */
   quantity: number
   /** True when the product no longer exists. */
   missing?: boolean

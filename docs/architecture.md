@@ -145,7 +145,7 @@ The client never sends prices, totals or the user. Repeated products are added t
 
 ### Field limits
 
-The API and the forms apply the same limits. A value outside them returns 400.
+The API checks every limit, and a value outside them returns 400. The forms check the main ones before sending.
 
 | Field | Rule |
 |---|---|
@@ -218,7 +218,7 @@ Editing a product sets the stock to the value sent. If units are sold while an a
 - Session and cart are stored in the browser. When the session expires the cart is kept; it is emptied on logout or after a purchase.
 - The cart stores a copy of each product and its quantity. Opening `/cart` reads the products again, so prices and stock are current, and products that are sold out or no longer exist are marked. The same happens after a rejected order.
 - The other tabs of the browser follow the cart, and restart after a login or logout.
-- If an order fails, the cart is kept and the API message is shown.
+- If the API rejects an order, the cart is kept and its message is shown. Server and connection failures show a general message.
 - Every screen that loads data handles loading, error and empty states.
 
 ![Screens and navigation](diagrams/06-screens.svg)

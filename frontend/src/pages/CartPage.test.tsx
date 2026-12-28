@@ -77,18 +77,19 @@ test('explains once a purchase that failed while another page was open', async (
   await waitFor(() => expect(store.getState().cart.error).toBeNull())
 })
 
-test('ignores quantities that cannot be bought and warns about old prices', async () => {
+test('an order needs every quantity, and old prices show a warning', async () => {
   server.onGet('/products/1').reply(200, twoMugs.product)
-  renderApp('/cart', { cart: cartWith(twoMugs) })
+  renderApp('/cart', { auth: { session: sessionOf('Ana'), expired: false }, cart: cartWith(twoMugs) })
   const quantity = screen.getByLabelText('Quantity of Ceramic Mug')
 
   await userEvent.clear(quantity)
   await userEvent.type(quantity, '0')
-  await userEvent.tab()
-  expect(quantity).toHaveValue(2)
+  expect(screen.getByText('Enter a quantity')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Place order' })).toBeDisabled()
 
   await userEvent.type(quantity, '5')
   expect(quantity).toHaveValue(2)
+  expect(screen.getByRole('button', { name: 'Place order' })).toBeEnabled()
 
   server.onGet('/products/1').networkError()
   await userEvent.click(screen.getByRole('link', { name: 'Products' }))

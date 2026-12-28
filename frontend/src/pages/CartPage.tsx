@@ -21,6 +21,7 @@ export function CartPage() {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const sending = status === 'loading'
+  const incomplete = items.some(({ quantity }) => quantity === 0)
   const closing = useRef<number>(undefined)
 
   const load = useCallback(() => dispatch(refreshCart()), [dispatch])
@@ -78,7 +79,7 @@ export function CartPage() {
               </Alert>
             )}
             {session ? (
-              <Button variant="contained" size="large" loading={sending} onClick={placeOrder}>
+              <Button variant="contained" size="large" loading={sending} disabled={incomplete} onClick={placeOrder}>
                 Place order
               </Button>
             ) : (

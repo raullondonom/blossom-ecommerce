@@ -11,7 +11,7 @@ function isItem(value: Partial<CartItem> | null): value is CartItem {
     typeof product?.name === 'string' &&
     typeof product.price === 'number' &&
     Number.isInteger(quantity) &&
-    Number(quantity) > 0
+    Number(quantity) >= 0
   )
 }
 
