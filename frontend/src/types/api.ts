@@ -32,3 +32,20 @@ export interface Page<T> {
   content: T[]
   page: { size: number; number: number; totalElements: number; totalPages: number }
 }
+
+/** Name and price are the ones of the purchase. Only digital products have a download link. */
+export interface OrderItem {
+  productId: number
+  productName: string
+  quantity: number
+  unitPrice: number
+  subtotal: number
+  downloadUrl: string | null
+}
+
+export interface Order {
+  id: number
+  createdAt: string
+  total: number
+  items: OrderItem[]
+}

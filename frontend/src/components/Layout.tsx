@@ -21,6 +21,7 @@ function NavLink({ to, label, state }: { to: string; label: string; state?: unkn
 /** Navigation bar shared by every page. Its links depend on the session. */
 export function Layout() {
   const units = useAppSelector(selectCount)
+  const buying = useAppSelector((state) => state.cart.status === 'loading')
   const user = useAppSelector((state) => state.auth.session?.user)
   // Keeps the page to return to when the visitor moves between login and registration.
   const { state } = useLocation()
@@ -40,7 +41,8 @@ export function Layout() {
               <Typography noWrap sx={{ maxWidth: 200, mr: 1 }}>
                 {user.name}
               </Typography>
-              <Button color="inherit" onClick={() => dispatch(logout())}>
+              {/* The answer to a purchase must arrive in the same session that sent it. */}
+              <Button color="inherit" disabled={buying} onClick={() => dispatch(logout())}>
                 Log out
               </Button>
             </>

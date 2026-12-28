@@ -28,9 +28,12 @@ export function CartPage() {
   async function placeOrder() {
     const lines = items.map(({ product, quantity }) => ({ productId: product.id, quantity }))
     const result = await dispatch(checkout(lines))
-    if (checkout.fulfilled.match(result)) navigate('/orders')
+    if (checkout.fulfilled.match(result)) {
+      navigate('/orders', { state: { placedId: result.payload.id } })
+      return
+    }
     // Marks the products that made the order fail.
-    else dispatch(refreshCart())
+    dispatch(refreshCart())
   }
 
   return (

@@ -4,6 +4,7 @@ import MockAdapter from 'axios-mock-adapter'
 import { api } from '../api/client'
 import { sessionStarted } from '../store/authSlice'
 import type { CartItem } from '../store/cartSlice'
+import { order } from '../test/orders'
 import { editor, mug } from '../test/products'
 import { renderApp, sessionOf } from '../test/renderApp'
 
@@ -16,7 +17,8 @@ const cartWith = (...items: CartItem[]) => ({ items, status: 'idle' as const, er
 test('adds up to the stock, asks for login and places the order', async () => {
   server.onGet('/products/1').reply(200, { ...mug, stock: 2 })
   server.onGet('/products/2').reply(200, editor)
-  server.onPost('/orders').reply(() => new Promise((resolve) => setTimeout(() => resolve([201]), 100)))
+  server.onGet('/orders').reply(200, [order])
+  server.onPost('/orders').reply(() => new Promise((resolve) => setTimeout(() => resolve([201, order]), 100)))
   const store = renderApp('/products/1', { cart: cartWith({ product: editor, quantity: 1 }) })
 
   const add = await screen.findByRole('button', { name: 'Add to cart' })
@@ -32,7 +34,7 @@ test('adds up to the stock, asks for login and places the order', async () => {
   })
   await userEvent.dblClick(await screen.findByRole('button', { name: 'Place order' }))
 
-  expect(await screen.findByRole('heading', { name: 'Order history' })).toBeInTheDocument()
+  expect(await screen.findByRole('alert')).toHaveTextContent('Order #7 placed. Total: $1,069.80')
   expect(server.history.post.map(({ data }) => JSON.parse(data))).toEqual([
     { items: [{ productId: 2, quantity: 1 }, { productId: 1, quantity: 2 }] },
   ])

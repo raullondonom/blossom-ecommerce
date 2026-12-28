@@ -1,3 +1,4 @@
+import type { Order } from '../types/api'
 import { api } from './client'
 
 export interface OrderLine {
@@ -6,5 +7,9 @@ export interface OrderLine {
 }
 
 export async function createOrder(items: OrderLine[], signal: AbortSignal) {
-  await api.post('/orders', { items }, { signal })
+  return (await api.post<Order>('/orders', { items }, { signal })).data
+}
+
+export async function getOrders(signal: AbortSignal) {
+  return (await api.get<Order[]>('/orders', { signal })).data
 }

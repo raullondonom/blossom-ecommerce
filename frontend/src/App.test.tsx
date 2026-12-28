@@ -1,9 +1,12 @@
 import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import MockAdapter from 'axios-mock-adapter'
+import { api } from './api/client'
 import { sessionStarted } from './store/authSlice'
 import { renderApp, sessionOf } from './test/renderApp'
 
 test('a private page asks for login and returns after it', async () => {
+  new MockAdapter(api).onGet('/orders').reply(200, [])
   const store = renderApp('/orders')
   expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument()
 

@@ -3,6 +3,7 @@ import { Layout } from './components/Layout'
 import { GuestRoute, ProtectedRoute } from './components/SessionRoutes'
 import { CartPage } from './pages/CartPage'
 import { LoginPage } from './pages/LoginPage'
+import { OrdersPage } from './pages/OrdersPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 import { ProductDetailPage } from './pages/ProductDetailPage'
 import { ProductListPage } from './pages/ProductListPage'
@@ -16,7 +17,7 @@ export default function App() {
         <Route path="/products/:id" element={<ProductDetailPage />} />
         <Route path="/cart" element={<CartPage />} />
         <Route element={<ProtectedRoute />}>
-          <Route path="/orders" element={<PlaceholderPage title="Order history" />} />
+          <Route path="/orders" element={<OrdersPage />} />
         </Route>
         <Route element={<GuestRoute />}>
           <Route path="/login" element={<LoginPage />} />

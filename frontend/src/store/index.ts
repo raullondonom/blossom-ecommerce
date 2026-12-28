@@ -3,9 +3,10 @@ import { useDispatch, useSelector } from 'react-redux'
 import { connectSession } from '../api/client'
 import auth, { sessionExpired } from './authSlice'
 import cart from './cartSlice'
+import orders from './ordersSlice'
 import products from './productsSlice'
 
-const rootReducer = combineReducers({ auth, cart, products })
+const rootReducer = combineReducers({ auth, cart, orders, products })
 
 export type RootState = ReturnType<typeof rootReducer>
 
