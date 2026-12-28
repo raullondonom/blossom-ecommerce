@@ -4,12 +4,14 @@ import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.Optional;
 
-import org.springframework.http.HttpStatus;
+import com.blossom.ecommerce.error.ConflictException;
+import com.blossom.ecommerce.error.InvalidFieldException;
+import com.blossom.ecommerce.error.UnauthorizedException;
+
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 /** Registration and login rules. */
 @Service
@@ -34,11 +36,11 @@ public class AuthService {
 	public AuthResponse register(RegisterRequest request) {
 		// BCrypt limits bytes, not characters: accents and emojis use more than one.
 		if (request.password().getBytes(StandardCharsets.UTF_8).length > BCRYPT_MAX_BYTES) {
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Password must be at most 72 bytes");
+			throw new InvalidFieldException("password", "must be at most 72 bytes");
 		}
 		String email = normalize(request.email());
 		if (users.existsByEmail(email)) {
-			throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is already registered");
+			throw new ConflictException("Email is already registered");
 		}
 		String hash = passwordEncoder.encode(request.password());
 		return authenticate(users.save(new User(request.name().strip(), email, hash, Role.CUSTOMER)));
@@ -53,7 +55,7 @@ public class AuthService {
 		boolean passwordMatches = passwordEncoder.matches(request.password(), hash);
 		return user.filter(found -> passwordMatches)
 				.map(this::authenticate)
-				.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password"));
+				.orElseThrow(() -> new UnauthorizedException("Invalid email or password"));
 	}
 
 	private AuthResponse authenticate(User user) {

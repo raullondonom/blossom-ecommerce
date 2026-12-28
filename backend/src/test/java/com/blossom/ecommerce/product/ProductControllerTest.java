@@ -104,6 +104,9 @@ class ProductControllerTest {
 		long id = create(MOUSE);
 
 		send(put("/api/products/" + id), admin, EDITOR).andExpect(status().isConflict());
+		send(post("/api/products"), admin, MOUSE.replace("PHYSICAL", "OTHER"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errors.type").value("has an invalid value"));
 		send(post("/api/products"), customer, MOUSE).andExpect(status().isForbidden());
 	}
 

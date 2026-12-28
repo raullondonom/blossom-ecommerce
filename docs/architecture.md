@@ -165,7 +165,7 @@ Fields that belong to the other product type are ignored.
 
 ### Errors
 
-Every error uses `application/problem+json`. Validation errors add one message per field:
+Every error of the API uses `application/problem+json`. The only exception is a malformed URL, for example with a double slash, which the server rejects before the application. Validation errors add one message per field:
 
 ```json
 { "title": "Bad Request", "status": 400, "detail": "Validation failed", "errors": { "email": "must be a well-formed email address" } }

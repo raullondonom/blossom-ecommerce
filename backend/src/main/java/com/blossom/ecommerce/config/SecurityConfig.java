@@ -2,13 +2,14 @@ package com.blossom.ecommerce.config;
 
 import java.util.List;
 
+import com.blossom.ecommerce.error.SecurityErrorHandler;
+
 import jakarta.servlet.DispatcherType;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -16,7 +17,6 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -34,7 +34,7 @@ public class SecurityConfig {
 
 	/** Requires a valid token everywhere except on the public paths. CSRF is off because no cookies are used. */
 	@Bean
-	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+	SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityErrorHandler errorHandler) throws Exception {
 		return http
 				.csrf(AbstractHttpConfigurer::disable)
 				.cors(Customizer.withDefaults())
@@ -47,9 +47,12 @@ public class SecurityConfig {
 						.requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
 						.requestMatchers("/api/products/**").hasRole("ADMIN")
 						.anyRequest().authenticated())
-				.oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))
+				.oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults())
+						.authenticationEntryPoint(errorHandler)
+						.accessDeniedHandler(errorHandler))
 				.exceptionHandling(errors -> errors
-						.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+						.authenticationEntryPoint(errorHandler)
+						.accessDeniedHandler(errorHandler))
 				.build();
 	}
 

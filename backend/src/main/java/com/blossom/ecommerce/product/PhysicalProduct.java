@@ -2,12 +2,11 @@ package com.blossom.ecommerce.product;
 
 import java.math.BigDecimal;
 
+import com.blossom.ecommerce.error.ConflictException;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
-
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 
 /** Product that is shipped and has limited stock. Its columns are nullable because digital products share the table. */
 @Entity
@@ -46,7 +45,7 @@ public class PhysicalProduct extends Product {
 	@Override
 	public void decreaseStock(int quantity) {
 		if (quantity > stock) {
-			throw new ResponseStatusException(HttpStatus.CONFLICT,
+			throw new ConflictException(
 					"Not enough stock of '%s': %d requested, %d available".formatted(getName(), quantity, stock));
 		}
 		stock -= quantity;

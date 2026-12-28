@@ -3,16 +3,18 @@ package com.blossom.ecommerce.product;
 import java.util.List;
 import java.util.Set;
 
+import com.blossom.ecommerce.error.ConflictException;
+import com.blossom.ecommerce.error.InvalidFieldException;
+import com.blossom.ecommerce.error.NotFoundException;
+
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
-import org.springframework.web.server.ResponseStatusException;
 
 /** Catalog rules. */
 @Service
@@ -31,11 +33,11 @@ public class ProductService {
 	public Page<ProductResponse> search(ProductFilter filter, Pageable page) {
 		if (filter.minPrice() != null && filter.maxPrice() != null
 				&& filter.minPrice().compareTo(filter.maxPrice()) > 0) {
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "minPrice cannot be greater than maxPrice");
+			throw new InvalidFieldException("minPrice", "cannot be greater than maxPrice");
 		}
 		// JPA counts the skipped rows with an int, so a larger offset would fail with a 500.
 		if (page.getOffset() > Integer.MAX_VALUE) {
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Page number is too large");
+			throw new InvalidFieldException("page", "is too large");
 		}
 		PageRequest sortedPage = PageRequest.of(page.getPageNumber(), page.getPageSize(), stableSort(page.getSort()));
 		return products.findAll(ProductSpecifications.matching(filter), sortedPage).map(ProductResponse::from);
@@ -54,7 +56,7 @@ public class ProductService {
 					physical.stock());
 			case DigitalProductRequest digital -> {
 				if (!StringUtils.hasText(digital.downloadUrl())) {
-					throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Digital products need a downloadUrl");
+					throw new InvalidFieldException("downloadUrl", "is required for a digital product");
 				}
 				yield new DigitalProduct(digital.name().strip(), digital.description(), digital.price(),
 						digital.category(), digital.downloadUrl());
@@ -74,7 +76,7 @@ public class ProductService {
 			String link = StringUtils.hasText(data.downloadUrl()) ? data.downloadUrl() : digital.getDownloadUrl();
 			digital.update(data.name().strip(), data.description(), data.price(), data.category(), link);
 		} else {
-			throw new ResponseStatusException(HttpStatus.CONFLICT, "Product type cannot be changed");
+			throw new ConflictException("Product type cannot be changed");
 		}
 		return ProductResponse.from(product);
 	}
@@ -87,7 +89,7 @@ public class ProductService {
 			// The foreign key decides, so an order created at the same time is also detected.
 			products.flush();
 		} catch (DataIntegrityViolationException sold) {
-			throw new ResponseStatusException(HttpStatus.CONFLICT, "Product %d has orders".formatted(id), sold);
+			throw new ConflictException("Product %d has orders".formatted(id));
 		}
 	}
 
@@ -95,8 +97,8 @@ public class ProductService {
 	private Sort stableSort(Sort requested) {
 		requested.forEach(order -> {
 			if (!SORTABLE_FIELDS.contains(order.getProperty())) {
-				throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-						"Cannot sort by '%s'".formatted(order.getProperty()));
+				throw new InvalidFieldException("sort",
+						"cannot use '%s'".formatted(order.getProperty()));
 			}
 		});
 		return requested.and(Sort.by("id"));
@@ -111,7 +113,7 @@ public class ProductService {
 		return products.findAllForUpdate(List.of(id)).stream().findFirst().orElseThrow(() -> notFound(id));
 	}
 
-	private ResponseStatusException notFound(Long id) {
-		return new ResponseStatusException(HttpStatus.NOT_FOUND, "Product %d not found".formatted(id));
+	private NotFoundException notFound(Long id) {
+		return new NotFoundException("Product %d not found".formatted(id));
 	}
 }

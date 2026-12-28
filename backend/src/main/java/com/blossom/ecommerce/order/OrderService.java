@@ -6,15 +6,16 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import com.blossom.ecommerce.error.InvalidFieldException;
+import com.blossom.ecommerce.error.NotFoundException;
+import com.blossom.ecommerce.error.UnauthorizedException;
 import com.blossom.ecommerce.product.Product;
 import com.blossom.ecommerce.product.ProductRepository;
 import com.blossom.ecommerce.user.User;
 import com.blossom.ecommerce.user.UserRepository;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 /** Order creation and history. */
 @Service
@@ -36,7 +37,7 @@ public class OrderService {
 	public OrderResponse create(Long userId, OrderRequest request) {
 		// A valid token can outlive its account, for example after the database is recreated.
 		User user = users.findById(userId)
-				.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Account no longer exists"));
+				.orElseThrow(() -> new UnauthorizedException("Account no longer exists"));
 		Map<Long, Integer> quantities = mergeQuantities(request.items());
 		Map<Long, Product> found = products.findAllForUpdate(quantities.keySet()).stream()
 				.collect(Collectors.toMap(Product::getId, Function.identity()));
@@ -45,7 +46,7 @@ public class OrderService {
 		quantities.forEach((productId, quantity) -> {
 			Product product = found.get(productId);
 			if (product == null) {
-				throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Product %d not found".formatted(productId));
+				throw new NotFoundException("Product %d not found".formatted(productId));
 			}
 			product.decreaseStock(quantity);
 			order.addItem(product, quantity);
@@ -64,8 +65,8 @@ public class OrderService {
 		items.forEach(item -> quantities.merge(item.productId(), item.quantity(), Integer::sum));
 		quantities.forEach((productId, quantity) -> {
 			if (quantity > OrderItemRequest.MAX_QUANTITY) {
-				throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-						"Product %d: at most %d units per order".formatted(productId, OrderItemRequest.MAX_QUANTITY));
+				throw new InvalidFieldException("items",
+						"product %d: at most %d units per order".formatted(productId, OrderItemRequest.MAX_QUANTITY));
 			}
 		});
 		return quantities;
