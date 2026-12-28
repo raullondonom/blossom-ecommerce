@@ -180,6 +180,17 @@ class ProductControllerTest {
 	}
 
 	@Test
+	void hugeExponentsAreRejected() throws Exception {
+		send(post("/api/products"), admin, MOUSE.replace("25.90", "1e2147483647").replace("0.12", "1e2147483647"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errors.price").exists())
+				.andExpect(jsonPath("$.errors.weightKg").exists());
+		send(post("/api/products"), admin, EDITOR.replace("49", "1e2147483647"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errors.price").exists());
+	}
+
+	@Test
 	void textsAreAcceptedUpToTheirLimit() throws Exception {
 		String link = "https://example.com/";
 
