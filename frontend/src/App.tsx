@@ -1,7 +1,9 @@
 import { Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { GuestRoute, ProtectedRoute } from './components/SessionRoutes'
+import { LoginPage } from './pages/LoginPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
+import { RegisterPage } from './pages/RegisterPage'
 
 export default function App() {
   return (
@@ -14,8 +16,8 @@ export default function App() {
           <Route path="/orders" element={<PlaceholderPage title="Order history" />} />
         </Route>
         <Route element={<GuestRoute />}>
-          <Route path="/login" element={<PlaceholderPage title="Login" />} />
-          <Route path="/register" element={<PlaceholderPage title="Registration" />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
         </Route>
         <Route path="*" element={<PlaceholderPage title="Page not found" />} />
       </Route>

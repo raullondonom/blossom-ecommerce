@@ -5,9 +5,9 @@ import { renderApp, sessionOf } from './test/renderApp'
 
 test('a private page asks for login and returns after it', async () => {
   const store = renderApp('/orders')
-  expect(screen.getByRole('heading', { name: 'Login' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument()
 
-  await userEvent.click(screen.getByRole('link', { name: 'Sign up' }))
+  await userEvent.click(screen.getByRole('link', { name: 'Create an account' }))
   act(() => {
     store.dispatch(sessionStarted(sessionOf('Ana')))
   })
@@ -15,6 +15,6 @@ test('a private page asks for login and returns after it', async () => {
   expect(screen.getByText('Ana')).toBeInTheDocument()
 
   await userEvent.click(screen.getByRole('button', { name: 'Log out' }))
-  expect(await screen.findByRole('heading', { name: 'Login' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument()
   expect(screen.queryByRole('link', { name: 'Orders' })).not.toBeInTheDocument()
 })
