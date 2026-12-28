@@ -1,16 +1,20 @@
-import { render, screen } from '@testing-library/react'
+import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
-import App from './App'
+import { sessionStarted } from './store/authSlice'
+import { renderApp, sessionOf } from './test/renderApp'
 
-test('navigates from the product list to the cart', async () => {
-  render(
-    <MemoryRouter>
-      <App />
-    </MemoryRouter>,
-  )
-  expect(screen.getByRole('heading', { name: 'Product list' })).toBeInTheDocument()
+test('a private page asks for login and returns after it', async () => {
+  const store = renderApp('/orders')
+  expect(screen.getByRole('heading', { name: 'Login' })).toBeInTheDocument()
 
-  await userEvent.click(screen.getByRole('link', { name: 'Cart' }))
-  expect(screen.getByRole('heading', { name: 'Shopping cart' })).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('link', { name: 'Sign up' }))
+  act(() => {
+    store.dispatch(sessionStarted(sessionOf('Ana')))
+  })
+  expect(await screen.findByRole('heading', { name: 'Order history' })).toBeInTheDocument()
+  expect(screen.getByText('Ana')).toBeInTheDocument()
+
+  await userEvent.click(screen.getByRole('button', { name: 'Log out' }))
+  expect(await screen.findByRole('heading', { name: 'Login' })).toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: 'Orders' })).not.toBeInTheDocument()
 })

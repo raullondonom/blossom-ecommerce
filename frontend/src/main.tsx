@@ -5,8 +5,12 @@ import { createRoot } from 'react-dom/client'
 import { Provider } from 'react-redux'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App'
-import { store } from './store'
+import { makeStore } from './store'
+import { loadAuth, persistSession } from './store/sessionStorage'
 import { theme } from './theme'
+
+const store = makeStore({ auth: loadAuth() })
+persistSession(store)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

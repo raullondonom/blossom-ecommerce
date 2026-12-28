@@ -1,0 +1,56 @@
+import AppBar from '@mui/material/AppBar'
+import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
+import Container from '@mui/material/Container'
+import Toolbar from '@mui/material/Toolbar'
+import Typography from '@mui/material/Typography'
+import { Link, Outlet, useLocation } from 'react-router-dom'
+import { useAppDispatch, useAppSelector } from '../store'
+import { logout } from '../store/authSlice'
+
+function NavLink({ to, label, state }: { to: string; label: string; state?: unknown }) {
+  return (
+    <Button component={Link} to={to} state={state} color="inherit">
+      {label}
+    </Button>
+  )
+}
+
+/** Navigation bar shared by every page. Its links depend on the session. */
+export function Layout() {
+  const user = useAppSelector((state) => state.auth.session?.user)
+  // Keeps the page to return to when the visitor moves between login and registration.
+  const { state } = useLocation()
+  const dispatch = useAppDispatch()
+
+  return (
+    <>
+      <AppBar position="static">
+        <Toolbar component="nav" sx={{ flexWrap: 'wrap' }}>
+          <NavLink to="/" label="Products" />
+          <NavLink to="/cart" label="Cart" />
+          {user && <NavLink to="/orders" label="Orders" />}
+          <Box sx={{ flexGrow: 1 }} />
+          {user ? (
+            <>
+              <Typography noWrap sx={{ maxWidth: 200, mr: 1 }}>
+                {user.name}
+              </Typography>
+              <Button color="inherit" onClick={() => dispatch(logout())}>
+                Log out
+              </Button>
+            </>
+          ) : (
+            <>
+              <NavLink to="/login" label="Log in" state={state} />
+              <NavLink to="/register" label="Sign up" state={state} />
+            </>
+          )}
+        </Toolbar>
+      </AppBar>
+      <Container component="main" sx={{ py: 3 }}>
+        <Outlet />
+      </Container>
+    </>
+  )
+}
