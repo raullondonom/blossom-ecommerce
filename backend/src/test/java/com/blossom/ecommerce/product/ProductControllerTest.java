@@ -12,9 +12,8 @@ import java.math.BigDecimal;
 import java.net.URI;
 import java.util.List;
 
+import com.blossom.ecommerce.support.TestAccounts;
 import com.blossom.ecommerce.user.Role;
-import com.blossom.ecommerce.user.TokenService;
-import com.blossom.ecommerce.user.User;
 import com.blossom.ecommerce.user.UserRepository;
 import com.jayway.jsonpath.JsonPath;
 
@@ -54,7 +53,7 @@ class ProductControllerTest {
 	private UserRepository users;
 
 	@Autowired
-	private TokenService tokens;
+	private TestAccounts accounts;
 
 	private String admin;
 	private String customer;
@@ -63,8 +62,8 @@ class ProductControllerTest {
 	void cleanDatabase() {
 		products.deleteAll();
 		users.deleteAll();
-		admin = tokenFor(Role.ADMIN);
-		customer = tokenFor(Role.CUSTOMER);
+		admin = accounts.signIn("admin", Role.ADMIN);
+		customer = accounts.signIn("customer", Role.CUSTOMER);
 	}
 
 	@Test
@@ -80,7 +79,7 @@ class ProductControllerTest {
 				.andExpect(jsonPath("$.page.size").value(12))
 				.andExpect(jsonPath("$.page.totalElements").value(1));
 
-		mockMvc.perform(delete("/api/products/" + id).header("Authorization", "Bearer " + admin))
+		mockMvc.perform(delete("/api/products/" + id).header("Authorization", admin))
 				.andExpect(status().isNoContent());
 		mockMvc.perform(get("/api/products/" + id)).andExpect(status().isNotFound());
 	}
@@ -177,12 +176,7 @@ class ProductControllerTest {
 	}
 
 	private ResultActions send(MockHttpServletRequestBuilder request, String token, String json) throws Exception {
-		return mockMvc.perform(request.header("Authorization", "Bearer " + token)
+		return mockMvc.perform(request.header("Authorization", token)
 				.contentType(MediaType.APPLICATION_JSON).content(json));
-	}
-
-	private String tokenFor(Role role) {
-		User user = users.save(new User(role.name(), role.name().toLowerCase() + "@example.com", "hash", role));
-		return tokens.issue(user).getTokenValue();
 	}
 }

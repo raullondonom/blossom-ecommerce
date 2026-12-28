@@ -20,9 +20,8 @@ import com.blossom.ecommerce.product.Category;
 import com.blossom.ecommerce.product.DigitalProduct;
 import com.blossom.ecommerce.product.PhysicalProduct;
 import com.blossom.ecommerce.product.ProductRepository;
+import com.blossom.ecommerce.support.TestAccounts;
 import com.blossom.ecommerce.user.Role;
-import com.blossom.ecommerce.user.TokenService;
-import com.blossom.ecommerce.user.User;
 import com.blossom.ecommerce.user.UserRepository;
 
 import org.junit.jupiter.api.AfterEach;
@@ -56,7 +55,7 @@ class OrderControllerTest {
 	private UserRepository users;
 
 	@Autowired
-	private TokenService tokens;
+	private TestAccounts accounts;
 
 	private PhysicalProduct mouse;
 	private DigitalProduct editor;
@@ -69,7 +68,7 @@ class OrderControllerTest {
 				BigDecimal.ONE, 8));
 		editor = products.save(new DigitalProduct("Editor", null, new BigDecimal("49.00"), Category.SOFTWARE,
 				"https://example.com/editor.zip"));
-		ana = tokenFor("ana", Role.CUSTOMER);
+		ana = accounts.signIn("ana", Role.CUSTOMER);
 	}
 
 	@AfterEach
@@ -106,7 +105,7 @@ class OrderControllerTest {
 				.andExpect(jsonPath("$[0].items[0].downloadUrl").value("https://example.com/editor.zip"))
 				.andExpect(jsonPath("$[1].items[0].productName").value("Mouse"))
 				.andExpect(jsonPath("$[1].total").value(25.90));
-		history(tokenFor("luis", Role.CUSTOMER)).andExpect(jsonPath("$.length()").value(0));
+		history(accounts.signIn("luis", Role.CUSTOMER)).andExpect(jsonPath("$.length()").value(0));
 	}
 
 	@Test
@@ -165,7 +164,7 @@ class OrderControllerTest {
 		buy(ana, items(mouse.getId(), 1)).andExpect(status().isCreated());
 
 		mockMvc.perform(delete("/api/products/" + mouse.getId())
-				.header("Authorization", "Bearer " + tokenFor("admin", Role.ADMIN)))
+				.header("Authorization", accounts.signIn("admin", Role.ADMIN)))
 				.andExpect(status().isConflict());
 		assertThat(products.existsById(mouse.getId())).isTrue();
 	}
@@ -201,17 +200,12 @@ class OrderControllerTest {
 	}
 
 	private ResultActions buy(String token, String json) throws Exception {
-		return mockMvc.perform(post("/api/orders").header("Authorization", "Bearer " + token)
+		return mockMvc.perform(post("/api/orders").header("Authorization", token)
 				.contentType(MediaType.APPLICATION_JSON).content(json));
 	}
 
 	private ResultActions history(String token) throws Exception {
-		return mockMvc.perform(get("/api/orders").header("Authorization", "Bearer " + token))
+		return mockMvc.perform(get("/api/orders").header("Authorization", token))
 				.andExpect(status().isOk());
-	}
-
-	private String tokenFor(String name, Role role) {
-		User user = users.save(new User(name, name + "@example.com", "hash", role));
-		return tokens.issue(user).getTokenValue();
 	}
 }

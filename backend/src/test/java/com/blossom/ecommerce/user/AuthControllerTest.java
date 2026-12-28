@@ -56,9 +56,46 @@ class AuthControllerTest {
 		send("register", ANA);
 
 		send("login", """
-				{"email":"ana@example.com","password":"secret123"}""").andExpect(status().isOk());
+				{"email":"Ana@Example.com","password":"secret123"}""").andExpect(status().isOk());
 		send("login", """
 				{"email":"ana@example.com","password":"wrong-password"}""").andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void emailIsUniqueIgnoringCase() throws Exception {
+		send("register", ANA).andExpect(status().isCreated());
+
+		send("register", ANA.replace("Ana@Example.com", "ANA@example.COM")).andExpect(status().isConflict());
+		assertThat(users.count()).isEqualTo(1);
+	}
+
+	@Test
+	void unknownEmailAndWrongPasswordGiveTheSameAnswer() throws Exception {
+		send("register", ANA);
+
+		String wrongPassword = failedLogin("ana@example.com");
+		String unknownEmail = failedLogin("nobody@example.com");
+
+		assertThat(unknownEmail).isEqualTo(wrongPassword);
+	}
+
+	@Test
+	void passwordLimitCountsBytesAndNotCharacters() throws Exception {
+		send("register", withPassword("ñ".repeat(36))).andExpect(status().isCreated());
+		send("register", withPassword("ñ".repeat(37)))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errors.password").value("must be at most 72 bytes"));
+	}
+
+	private String withPassword(String password) {
+		return ANA.replace("secret123", password);
+	}
+
+	private String failedLogin(String email) throws Exception {
+		return send("login", """
+				{"email":"%s","password":"wrong-password"}""".formatted(email))
+				.andExpect(status().isUnauthorized())
+				.andReturn().getResponse().getContentAsString();
 	}
 
 	private ResultActions send(String action, String json) throws Exception {
