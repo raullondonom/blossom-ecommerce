@@ -7,6 +7,7 @@ import Typography from '@mui/material/Typography'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '../store'
 import { logout } from '../store/authSlice'
+import { selectCount } from '../store/cartSlice'
 import { ScrollToTop } from './ScrollToTop'
 
 function NavLink({ to, label, state }: { to: string; label: string; state?: unknown }) {
@@ -19,6 +20,7 @@ function NavLink({ to, label, state }: { to: string; label: string; state?: unkn
 
 /** Navigation bar shared by every page. Its links depend on the session. */
 export function Layout() {
+  const units = useAppSelector(selectCount)
   const user = useAppSelector((state) => state.auth.session?.user)
   // Keeps the page to return to when the visitor moves between login and registration.
   const { state } = useLocation()
@@ -30,7 +32,7 @@ export function Layout() {
       <AppBar position="static">
         <Toolbar component="nav" sx={{ flexWrap: 'wrap' }}>
           <NavLink to="/" label="Products" />
-          <NavLink to="/cart" label="Cart" />
+          <NavLink to="/cart" label={units > 0 ? `Cart (${units})` : 'Cart'} />
           {user && <NavLink to="/orders" label="Orders" />}
           <Box sx={{ flexGrow: 1 }} />
           {user ? (

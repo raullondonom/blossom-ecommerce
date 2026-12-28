@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { GuestRoute, ProtectedRoute } from './components/SessionRoutes'
+import { CartPage } from './pages/CartPage'
 import { LoginPage } from './pages/LoginPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 import { ProductDetailPage } from './pages/ProductDetailPage'
@@ -13,7 +14,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path="/" element={<ProductListPage />} />
         <Route path="/products/:id" element={<ProductDetailPage />} />
-        <Route path="/cart" element={<PlaceholderPage title="Shopping cart" />} />
+        <Route path="/cart" element={<CartPage />} />
         <Route element={<ProtectedRoute />}>
           <Route path="/orders" element={<PlaceholderPage title="Order history" />} />
         </Route>

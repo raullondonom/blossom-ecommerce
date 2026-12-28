@@ -1,17 +1,13 @@
 import type { Session } from '../types/api'
 import type { AuthState } from './authSlice'
 import type { AppStore } from './index'
+import { persist, readSaved } from './storage'
 
 const KEY = 'blossom.session'
 
-/** Reads the saved session. A damaged value or a blocked storage counts as no session. */
+/** Restores the session, unless it is damaged or has expired. */
 export function loadAuth(): AuthState {
-  let saved: Partial<Session> | null = null
-  try {
-    saved = JSON.parse(localStorage.getItem(KEY) ?? 'null')
-  } catch {
-    return { session: null, expired: false }
-  }
+  const saved = readSaved(KEY) as Partial<Session> | null
   if (!saved?.token || !saved.expiresAt || !saved.user) {
     return { session: null, expired: false }
   }
@@ -19,20 +15,6 @@ export function loadAuth(): AuthState {
   return { session: active ? (saved as Session) : null, expired: !active }
 }
 
-/** Saves the session now and every time it changes. */
 export function persistSession(store: AppStore) {
-  let saved: Session | null | undefined
-  const save = () => {
-    const { session } = store.getState().auth
-    if (session === saved) return
-    saved = session
-    try {
-      if (session) localStorage.setItem(KEY, JSON.stringify(session))
-      else localStorage.removeItem(KEY)
-    } catch {
-      // Without storage the application still works, but a reload ends the session.
-    }
-  }
-  save()
-  return store.subscribe(save)
+  return persist(store, KEY, (state) => state.auth.session)
 }

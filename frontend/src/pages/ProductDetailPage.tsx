@@ -5,6 +5,7 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { useEffect } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
+import { AddToCart } from '../components/AddToCart'
 import { Availability } from '../components/Availability'
 import { useAppDispatch, useAppSelector } from '../store'
 import { fetchProduct } from '../store/productsSlice'
@@ -42,6 +43,7 @@ function ProductDetail({ id }: { id: string }) {
         <Availability product={product} />
         {product.description && <Typography sx={{ whiteSpace: 'pre-line' }}>{product.description}</Typography>}
         {product.type === 'PHYSICAL' && <Typography color="text.secondary">Weight: {product.weightKg} kg</Typography>}
+        <AddToCart product={product} />
       </Stack>
     </Paper>
   )

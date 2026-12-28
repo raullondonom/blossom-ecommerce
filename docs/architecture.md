@@ -216,7 +216,7 @@ Editing a product sets the stock to the value sent. If units are sold while an a
 - Private screens redirect to login and return to the original page afterwards.
 - Filters and page number live in the URL, so a search can be shared and the back button works.
 - Session and cart are stored in the browser. When the session expires the cart is kept; it is emptied on logout or after a purchase.
-- The cart stores product ids and quantities. Opening `/cart` reads the products again, so prices and stock are current, and products that no longer exist are marked.
+- The cart stores a copy of each product and its quantity. Opening `/cart` reads the products again, so prices and stock are current, and products that are sold out or no longer exist are marked. The same happens after a rejected order.
 - If an order fails, the cart is kept and the API message is shown.
 - Every screen that loads data handles loading, error and empty states.
 
