@@ -3,12 +3,12 @@ import Button from '@mui/material/Button'
 import Paper from '@mui/material/Paper'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
-import Typography from '@mui/material/Typography'
 import { type FormEvent, type ReactNode, useState } from 'react'
 import { type ApiError, toApiError } from '../api/errors'
 import { useAppDispatch } from '../store'
 import { sessionStarted } from '../store/authSlice'
 import type { Session } from '../types/api'
+import { PageHeading } from './PageHeading'
 
 interface Field<Name> {
   name: Name
@@ -67,9 +67,7 @@ export function AuthForm<Name extends string>({ title, fields, validate, submit,
   return (
     <Paper sx={{ maxWidth: 420, mx: 'auto', p: 3 }}>
       <Stack component="form" noValidate onSubmit={handleSubmit} spacing={2}>
-        <Typography variant="h4" component="h1">
-          {title}
-        </Typography>
+        <PageHeading title={title} />
         {error.message && <Alert severity="error">{error.message}</Alert>}
         {fields.map(({ name, ...field }) => (
           <TextField

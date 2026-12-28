@@ -1,18 +1,21 @@
-import { act, screen } from '@testing-library/react'
+import { act, configure, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import MockAdapter from 'axios-mock-adapter'
 import { api } from '../api/client'
 import { sessionStarted } from '../store/authSlice'
-import type { CartItem } from '../store/cartSlice'
+import { type CartItem, emptyCart } from '../store/cartSlice'
 import { order } from '../test/orders'
 import { editor, mug } from '../test/products'
 import { renderApp, sessionOf } from '../test/renderApp'
 
 const server = new MockAdapter(api)
-afterEach(() => server.reset())
+afterEach(() => {
+  server.reset()
+  configure({ reactStrictMode: false })
+})
 
 const twoMugs = { product: { ...mug, stock: 2 }, quantity: 2 }
-const cartWith = (...items: CartItem[]) => ({ items, status: 'idle' as const, error: null })
+const cartWith = (...items: CartItem[]) => ({ ...emptyCart, items })
 
 test('adds up to the stock, asks for login and places the order', async () => {
   server.onGet('/products/1').reply(200, { ...mug, stock: 2 })
@@ -57,7 +60,24 @@ test('a rejected order keeps the cart and marks what cannot be bought', async ()
   expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 })
 
-test('ignores quantities that cannot be bought', async () => {
+test('explains once a purchase that failed while another page was open', async () => {
+  configure({ reactStrictMode: true })
+  server.onPost('/orders').reply(() => new Promise((resolve) => setTimeout(() => resolve([500, {}]), 100)))
+  const store = renderApp('/cart', { auth: { session: sessionOf('Ana'), expired: false }, cart: cartWith(twoMugs) })
+
+  await userEvent.click(screen.getByRole('button', { name: 'Place order' }))
+  await userEvent.click(screen.getByRole('link', { name: 'Products' }))
+  await waitFor(() => expect(store.getState().cart.status).toBe('failed'))
+
+  await userEvent.click(screen.getByRole('link', { name: 'Cart (2)' }))
+  await act(() => new Promise((resolve) => setTimeout(resolve, 20)))
+  expect(screen.getByRole('alert')).toBeInTheDocument()
+
+  await userEvent.click(screen.getByRole('link', { name: 'Products' }))
+  await waitFor(() => expect(store.getState().cart.error).toBeNull())
+})
+
+test('ignores quantities that cannot be bought and warns about old prices', async () => {
   server.onGet('/products/1').reply(200, twoMugs.product)
   renderApp('/cart', { cart: cartWith(twoMugs) })
   const quantity = screen.getByLabelText('Quantity of Ceramic Mug')
@@ -69,6 +89,11 @@ test('ignores quantities that cannot be bought', async () => {
 
   await userEvent.type(quantity, '5')
   expect(quantity).toHaveValue(2)
+
+  server.onGet('/products/1').networkError()
+  await userEvent.click(screen.getByRole('link', { name: 'Products' }))
+  await userEvent.click(screen.getByRole('link', { name: 'Cart (2)' }))
+  expect(await screen.findByText('Prices and stock could not be updated.')).toBeInTheDocument()
 
   await userEvent.click(screen.getByRole('button', { name: 'Remove Ceramic Mug' }))
   expect(screen.getByText('Your cart is empty.')).toBeInTheDocument()

@@ -1,4 +1,4 @@
-import type { CartItem, CartState } from './cartSlice'
+import { type CartItem, type CartState, emptyCart } from './cartSlice'
 import type { AppStore } from './index'
 import { persist, readSaved } from './storage'
 
@@ -18,7 +18,7 @@ function isItem(value: Partial<CartItem> | null): value is CartItem {
 /** Restores the cart without the items that are damaged. */
 export function loadCart(): CartState {
   const saved = readSaved(KEY)
-  return { items: Array.isArray(saved) ? saved.filter(isItem) : [], status: 'idle', error: null }
+  return { ...emptyCart, items: Array.isArray(saved) ? saved.filter(isItem) : [] }
 }
 
 export function persistCart(store: AppStore) {

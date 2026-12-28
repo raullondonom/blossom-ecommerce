@@ -16,11 +16,14 @@ export interface CartItem {
 
 export interface CartState {
   items: CartItem[]
+  /** Status and error of the purchase. */
   status: RequestStatus
   error: ApiError | null
+  /** Why the products could not be read again, so their prices may be old. */
+  refreshError: ApiError | null
 }
 
-const initialState: CartState = { items: [], status: 'idle', error: null }
+export const emptyCart: CartState = { items: [], status: 'idle', error: null, refreshError: null }
 
 /** The API accepts this many units of a product in one order. */
 const MAX_UNITS = 99
@@ -41,10 +44,10 @@ export const refreshCart = createApiThunk('cart/refresh', (_: void, signal, getS
 
 const cartSlice = createSlice({
   name: 'cart',
-  initialState,
+  initialState: emptyCart,
   reducers: {
-    /** Forgets the error of an earlier visit, because the products are read again. */
-    cartOpened: (state) => {
+    /** Forgets the error once it was seen. A purchase that fails later is explained in the next visit. */
+    cartClosed: (state) => {
       state.error = null
     },
     /** Adds one unit, without going over the stock. */
@@ -86,8 +89,12 @@ const cartSlice = createSlice({
         }
         state.items = state.items.filter(({ quantity }) => quantity > 0)
       })
-      .addCase(refreshCart.fulfilled, ({ items }, { payload }) => {
-        for (const item of items) {
+      .addCase(refreshCart.rejected, (state, { payload, meta }) => {
+        if (!meta.aborted) state.refreshError = payload ?? null
+      })
+      .addCase(refreshCart.fulfilled, (state, { payload }) => {
+        state.refreshError = null
+        for (const item of state.items) {
           const current = payload.find(({ id }) => id === item.product.id)
           if (!current) continue
           item.missing = current.product === null
@@ -95,7 +102,7 @@ const cartSlice = createSlice({
         }
       })
       // The cart survives an expired session, but not a logout.
-      .addCase(logout, () => initialState)
+      .addCase(logout, () => emptyCart)
       // The error was about the cart before the change.
       .addMatcher(isAnyOf(itemAdded, quantityChanged, itemRemoved), (state) => {
         state.error = null
@@ -109,6 +116,6 @@ const cartSlice = createSlice({
   },
 })
 
-export const { cartOpened, itemAdded, quantityChanged, itemRemoved } = cartSlice.actions
+export const { cartClosed, itemAdded, quantityChanged, itemRemoved } = cartSlice.actions
 export const { selectCount, selectTotal } = cartSlice.selectors
 export default cartSlice.reducer

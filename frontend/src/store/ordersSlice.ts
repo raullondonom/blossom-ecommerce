@@ -25,11 +25,11 @@ const ordersSlice = createSlice({
     builder
       .addCase(fetchOrders.pending, (state) => {
         state.status = 'loading'
-        state.error = null
       })
       .addCase(fetchOrders.fulfilled, (state, { payload }) => {
         state.status = 'succeeded'
         state.list = payload
+        state.error = null
       })
       .addCase(fetchOrders.rejected, (state, { payload, meta }) => {
         if (meta.aborted) return

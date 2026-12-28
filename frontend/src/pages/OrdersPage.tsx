@@ -1,50 +1,39 @@
 import Alert from '@mui/material/Alert'
-import Button from '@mui/material/Button'
-import Typography from '@mui/material/Typography'
-import { useEffect } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { useCallback } from 'react'
+import { useLocation } from 'react-router-dom'
 import { OrderCard } from '../components/OrderCard'
+import { PageHeading } from '../components/PageHeading'
+import { EmptyState, LoadError, Loading } from '../components/PageStates'
 import { useAppDispatch, useAppSelector } from '../store'
 import { fetchOrders } from '../store/ordersSlice'
 import { formatPrice } from '../utils/format'
+import { useRequest } from '../utils/useRequest'
 
 export function OrdersPage() {
-  const { list, error } = useAppSelector((state) => state.orders)
+  const { list, status, error } = useAppSelector((state) => state.orders)
+  const loading = status === 'loading'
   const dispatch = useAppDispatch()
   // The cart sends the id of the order that was just placed.
   const placedId = (useLocation().state as { placedId?: number } | null)?.placedId
   const placed = list?.find(({ id }) => id === placedId)
 
-  // A purchase can finish with this page already open, so it also loads the orders again.
-  useEffect(() => {
-    const request = dispatch(fetchOrders())
-    return () => request.abort()
-  }, [dispatch, placedId])
+  const load = useCallback(() => dispatch(fetchOrders()), [dispatch])
+  // A purchase can finish with this page already open, so it loads the orders again.
+  const retry = useRequest(load, placedId)
 
   return (
     <>
-      <Typography variant="h4" component="h1" gutterBottom>
-        Order history
-      </Typography>
+      <PageHeading title="Order history" />
       {placed && (
         <Alert sx={{ mb: 2 }}>
           Order #{placed.id} placed. Total: {formatPrice(placed.total)}
         </Alert>
       )}
-      {error && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          {error.message}
-        </Alert>
-      )}
-      {list?.length === 0 && (
-        <>
-          <Typography gutterBottom>You have no orders yet.</Typography>
-          <Button component={Link} to="/" variant="contained">
-            See products
-          </Button>
-        </>
-      )}
+      {error && <LoadError error={error} onRetry={retry} />}
+      {list?.length === 0 && !error && !loading && <EmptyState message="You have no orders yet." />}
       {list?.map((order) => <OrderCard key={order.id} order={order} />)}
+      {/* After a purchase the new order is already here, while the others are still on their way. */}
+      {loading && !error && <Loading />}
     </>
   )
 }

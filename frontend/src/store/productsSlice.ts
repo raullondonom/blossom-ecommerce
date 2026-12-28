@@ -30,11 +30,11 @@ const productsSlice = createSlice({
     builder
       .addCase(fetchProducts.pending, (state) => {
         state.status = 'loading'
-        state.error = null
       })
       .addCase(fetchProducts.fulfilled, (state, { payload }) => {
         state.status = 'succeeded'
         state.results = payload
+        state.error = null
       })
       .addCase(fetchProducts.rejected, (state, { payload, meta }) => {
         // A cancelled search was replaced by a newer one, which now owns the status.
@@ -44,11 +44,10 @@ const productsSlice = createSlice({
       })
       .addCase(fetchProduct.pending, (state, { meta }) => {
         // Opening the same product again keeps it on screen while it is updated.
-        const product = state.detail.id === meta.arg ? state.detail.product : null
-        state.detail = { id: meta.arg, product, error: null }
+        if (state.detail.id !== meta.arg) state.detail = { id: meta.arg, product: null, error: null }
       })
-      .addCase(fetchProduct.fulfilled, (state, { payload }) => {
-        state.detail.product = payload
+      .addCase(fetchProduct.fulfilled, (state, { payload, meta }) => {
+        state.detail = { id: meta.arg, product: payload, error: null }
       })
       .addCase(fetchProduct.rejected, (state, { payload, meta }) => {
         if (!meta.aborted) state.detail = { id: meta.arg, product: null, error: payload ?? null }

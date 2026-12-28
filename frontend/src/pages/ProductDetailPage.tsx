@@ -1,15 +1,18 @@
-import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import Paper from '@mui/material/Paper'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
-import { useEffect } from 'react'
+import { useCallback } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { AddToCart } from '../components/AddToCart'
 import { Availability } from '../components/Availability'
+import { PageHeading } from '../components/PageHeading'
+import { LoadError, Loading } from '../components/PageStates'
 import { useAppDispatch, useAppSelector } from '../store'
 import { fetchProduct } from '../store/productsSlice'
 import { CATEGORY_LABELS, formatPrice } from '../utils/format'
+import { usePageTitle } from '../utils/usePageTitle'
+import { useRequest } from '../utils/useRequest'
 
 const PRODUCT_ID = /^\d{1,18}$/
 
@@ -17,16 +20,14 @@ function ProductDetail({ id }: { id: string }) {
   const detail = useAppSelector((state) => state.products.detail)
   const dispatch = useAppDispatch()
 
-  useEffect(() => {
-    const request = dispatch(fetchProduct(id))
-    return () => request.abort()
-  }, [dispatch, id])
+  const load = useCallback(() => dispatch(fetchProduct(id)), [dispatch, id])
+  const retry = useRequest(load)
 
   // Until the request starts, the store still has the previous product.
-  if (detail.id !== id) return null
-  const { product, error } = detail
-  if (error) return <Alert severity="error">{error.message}</Alert>
-  if (!product) return null
+  const { product, error } = detail.id === id ? detail : { product: null, error: null }
+  usePageTitle(product?.name ?? 'Product')
+  if (error) return <LoadError error={error} onRetry={retry} />
+  if (!product) return <Loading />
 
   return (
     <Paper sx={{ p: 3 }}>
@@ -34,9 +35,7 @@ function ProductDetail({ id }: { id: string }) {
         <Typography variant="overline" color="text.secondary">
           {CATEGORY_LABELS[product.category]}
         </Typography>
-        <Typography variant="h4" component="h1">
-          {product.name}
-        </Typography>
+        <PageHeading title={product.name} />
         <Typography variant="h5" component="p" color="primary">
           {formatPrice(product.price)}
         </Typography>
@@ -59,7 +58,7 @@ export function ProductDetailPage() {
       <Button component={Link} to={`/${catalog}`} sx={{ mb: 2 }}>
         Back to products
       </Button>
-      {PRODUCT_ID.test(id) ? <ProductDetail id={id} /> : <Alert severity="error">Product not found</Alert>}
+      {PRODUCT_ID.test(id) ? <ProductDetail id={id} /> : <PageHeading title="Product not found" />}
     </>
   )
 }

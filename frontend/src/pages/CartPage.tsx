@@ -4,25 +4,34 @@ import Button from '@mui/material/Button'
 import Divider from '@mui/material/Divider'
 import Paper from '@mui/material/Paper'
 import Typography from '@mui/material/Typography'
-import { useEffect } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CartRow } from '../components/CartRow'
+import { PageHeading } from '../components/PageHeading'
+import { EmptyState, LoadError } from '../components/PageStates'
 import { useAppDispatch, useAppSelector } from '../store'
-import { cartOpened, checkout, refreshCart, selectTotal } from '../store/cartSlice'
+import { cartClosed, checkout, refreshCart, selectTotal } from '../store/cartSlice'
 import { formatPrice } from '../utils/format'
+import { useRequest } from '../utils/useRequest'
 
 export function CartPage() {
-  const { items, status, error } = useAppSelector((state) => state.cart)
+  const { items, status, error, refreshError } = useAppSelector((state) => state.cart)
   const total = useAppSelector(selectTotal)
   const session = useAppSelector((state) => state.auth.session)
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const sending = status === 'loading'
+  const closing = useRef<number>(undefined)
+
+  const load = useCallback(() => dispatch(refreshCart()), [dispatch])
+  const retry = useRequest(load)
 
   useEffect(() => {
-    dispatch(cartOpened())
-    const request = dispatch(refreshCart())
-    return () => request.abort()
+    // StrictMode closes and reopens the page at once, and that must not count as leaving the cart.
+    window.clearTimeout(closing.current)
+    return () => {
+      closing.current = window.setTimeout(() => dispatch(cartClosed()))
+    }
   }, [dispatch])
 
   async function placeOrder() {
@@ -38,16 +47,16 @@ export function CartPage() {
 
   return (
     <>
-      <Typography variant="h4" component="h1" gutterBottom>
-        Shopping cart
-      </Typography>
+      <PageHeading title="Shopping cart" />
+      {items.length > 0 && refreshError && !error && (
+        <LoadError
+          error={refreshError}
+          message="Prices and stock could not be updated."
+          onRetry={retry}
+        />
+      )}
       {items.length === 0 ? (
-        <>
-          <Typography gutterBottom>Your cart is empty.</Typography>
-          <Button component={Link} to="/" variant="contained">
-            See products
-          </Button>
-        </>
+        <EmptyState message="Your cart is empty." />
       ) : (
         <Paper sx={{ px: 3, py: 1 }}>
           <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>

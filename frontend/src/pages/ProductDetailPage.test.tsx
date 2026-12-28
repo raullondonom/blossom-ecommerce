@@ -15,6 +15,7 @@ test('shows a product from the top and returns to the same search', async () => 
 
   await userEvent.click(await screen.findByRole('link', { name: /Ceramic Mug/ }))
   expect(await screen.findByRole('heading', { level: 1, name: 'Ceramic Mug' })).toBeInTheDocument()
+  expect(document.title).toBe('Ceramic Mug | Blossom Shop')
   expect(screen.getByText('Weight: 0.38 kg')).toBeInTheDocument()
   expect(window.scrollTo).toHaveBeenCalledWith(0, 0)
 
@@ -27,11 +28,12 @@ test('explains that a product does not exist', async () => {
   renderApp('/products/99')
 
   expect(await screen.findByRole('alert')).toHaveTextContent('Product 99 not found')
+  expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument()
 })
 
 test('does not ask the API for an id that is not a number', () => {
   renderApp('/products/abc')
 
-  expect(screen.getByRole('alert')).toHaveTextContent('Product not found')
+  expect(screen.getByRole('heading', { name: 'Product not found' })).toBeInTheDocument()
   expect(server.history.get).toHaveLength(0)
 })

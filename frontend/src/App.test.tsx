@@ -21,3 +21,10 @@ test('a private page asks for login and returns after it', async () => {
   expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument()
   expect(screen.queryByRole('link', { name: 'Orders' })).not.toBeInTheDocument()
 })
+
+test('an unknown address leads back to the catalog', () => {
+  renderApp('/nothing-here')
+
+  expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'See products' })).toHaveAttribute('href', '/')
+})

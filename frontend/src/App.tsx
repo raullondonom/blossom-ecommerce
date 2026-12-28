@@ -3,8 +3,8 @@ import { Layout } from './components/Layout'
 import { GuestRoute, ProtectedRoute } from './components/SessionRoutes'
 import { CartPage } from './pages/CartPage'
 import { LoginPage } from './pages/LoginPage'
+import { NotFoundPage } from './pages/NotFoundPage'
 import { OrdersPage } from './pages/OrdersPage'
-import { PlaceholderPage } from './pages/PlaceholderPage'
 import { ProductDetailPage } from './pages/ProductDetailPage'
 import { ProductListPage } from './pages/ProductListPage'
 import { RegisterPage } from './pages/RegisterPage'
@@ -23,7 +23,7 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
         </Route>
-        <Route path="*" element={<PlaceholderPage title="Page not found" />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
   )
