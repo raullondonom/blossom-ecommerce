@@ -35,7 +35,7 @@ export function ProductFilterForm() {
     if (Object.keys(next.errors).length > 0) return
     const query = toQuery(next.values)
     // Repeating a search does not add another step to the Back button.
-    navigate(query, { replace: query === `?${params}` })
+    void navigate(query, { replace: query === `?${params}` })
   }
 
   const textField = (name: keyof ProductFilters, label: string) => ({

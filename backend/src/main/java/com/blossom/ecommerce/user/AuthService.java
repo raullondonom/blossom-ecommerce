@@ -3,6 +3,7 @@ package com.blossom.ecommerce.user;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.UUID;
 
 import com.blossom.ecommerce.error.ConflictException;
 import com.blossom.ecommerce.error.InvalidFieldException;
@@ -28,7 +29,7 @@ public class AuthService {
 		this.users = users;
 		this.passwordEncoder = passwordEncoder;
 		this.tokens = tokens;
-		this.unknownUserHash = passwordEncoder.encode("unknown user");
+		this.unknownUserHash = passwordEncoder.encode(UUID.randomUUID().toString());
 	}
 
 	/** Creates a customer account and signs the user in. */
