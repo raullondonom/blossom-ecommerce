@@ -34,6 +34,16 @@ test('shows price and availability, and moves between pages', async () => {
   expect(second.getByText('Digital download')).toBeInTheDocument()
 })
 
+test('warns when only a few units are left', async () => {
+  const content = [{ ...mug, stock: 5 }, { ...mug, id: 3, stock: 6 }]
+  server.onGet('/products').reply(200, { content, page: { size: 12, number: 0, totalElements: 2, totalPages: 1 } })
+  renderApp('/')
+
+  const [few, enough] = await screen.findAllByRole('link', { name: /Ceramic Mug/ })
+  expect(few).toHaveTextContent('Only 5 left')
+  expect(enough).toHaveTextContent('In stock')
+})
+
 test('a page that no longer exists opens the last one', async () => {
   serveTwoPages()
   renderApp('/?page=9')

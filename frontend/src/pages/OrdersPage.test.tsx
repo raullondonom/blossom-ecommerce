@@ -1,7 +1,10 @@
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import MockAdapter from 'axios-mock-adapter'
 import { api } from '../api/client'
+import { emptyCart } from '../store/cartSlice'
 import { order } from '../test/orders'
+import { editor } from '../test/products'
 import { renderApp, sessionOf } from '../test/renderApp'
 
 const server = new MockAdapter(api)
@@ -28,4 +31,18 @@ test('explains an empty history and a failed one', async () => {
 
   renderApp('/orders', { auth })
   expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong')
+})
+
+test('shows a new order once when the history opens before the purchase ends', async () => {
+  server.onGet('/products/2').reply(200, editor)
+  server.onGet('/orders').replyOnce(200, [order]).onGet('/orders').reply(500)
+  server.onPost('/orders').reply(() => new Promise((resolve) => setTimeout(() => resolve([201, order]), 200)))
+  renderApp('/cart', { auth, cart: { ...emptyCart, items: [{ product: editor, quantity: 1 }] } })
+
+  await userEvent.click(screen.getByRole('button', { name: 'Place order' }))
+  await userEvent.click(screen.getByRole('link', { name: 'Orders' }))
+  expect(await screen.findByRole('heading', { name: 'Order #7' })).toBeInTheDocument()
+
+  expect(await screen.findByText('Order #7 placed. Total: $1,069.80')).toBeInTheDocument()
+  expect(screen.getAllByRole('article')).toHaveLength(1)
 })
