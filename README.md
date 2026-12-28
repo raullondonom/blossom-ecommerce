@@ -90,14 +90,14 @@ The end-to-end tests (`test:e2e`) need Google Chrome and the shop running in Doc
 | Part | Tests | Lines covered | Branches covered |
 |---|---|---|---|
 | Backend: JUnit and MockMvc | 88 | 99% | 88% |
-| Frontend: Vitest and Testing Library | 37 | 98% | 95% |
+| Frontend: Vitest and Testing Library | 37 | 98% | 96% |
 | Full application: Playwright | 2 | | |
 
 ### Code quality
 
 `sonar-project.properties` analyzes the backend and the frontend as one SonarQube project. Run `./mvnw verify dependency:copy-dependencies` from `backend` and `npm run test:coverage` from `frontend`. Then run `sonar-scanner` from the root, with `SONAR_HOST_URL` and `SONAR_TOKEN` set.
 
-The last analysis gives an A in security, reliability and maintainability, with 97.5% coverage and no duplicated code. It leaves 29 maintainability suggestions open. One security warning is marked as a false positive: CSRF protection is off because the API uses no cookies.
+The last analysis gives an A in security, reliability and maintainability, with 97.3% coverage and no duplicated code. It leaves 29 maintainability suggestions open. One security warning is marked as a false positive: CSRF protection is off because the API uses no cookies.
 
 ![SonarQube summary with the quality gate passed](docs/screenshots/11-sonarqube.png)
 

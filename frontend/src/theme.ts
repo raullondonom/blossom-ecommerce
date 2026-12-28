@@ -4,6 +4,9 @@ import { createTheme, responsiveFontSizes } from '@mui/material/styles'
 export const theme = responsiveFontSizes(
   createTheme({
     palette: {
+      // Texts and labels reach the 4.5 contrast of WCAG AA
+      contrastThreshold: 4.5,
+      info: { main: '#01579b' },
       primary: { main: '#6d2e5b' },
       secondary: { main: '#c2577a' },
       background: { default: '#faf7f9' },
