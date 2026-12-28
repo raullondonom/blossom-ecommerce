@@ -2,18 +2,11 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import MockAdapter from 'axios-mock-adapter'
 import { api } from '../api/client'
+import { editor, mug } from '../test/products'
 import { renderApp } from '../test/renderApp'
-import type { Product } from '../types/api'
 
 const server = new MockAdapter(api)
 afterEach(() => server.reset())
-
-const mug: Product = {
-  id: 1, type: 'PHYSICAL', name: 'Ceramic Mug', description: null, price: 9.9, category: 'HOME', weightKg: 0.38, stock: 0,
-}
-const editor: Product = {
-  id: 2, type: 'DIGITAL', name: 'Photo Editor', description: null, price: 1049, category: 'SOFTWARE', weightKg: null, stock: null,
-}
 
 /** Answers with one product per page, like a catalog of two pages. */
 function serveTwoPages() {

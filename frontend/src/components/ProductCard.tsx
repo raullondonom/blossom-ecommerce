@@ -3,15 +3,21 @@ import Card from '@mui/material/Card'
 import CardActionArea from '@mui/material/CardActionArea'
 import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import type { Product } from '../types/api'
 import { CATEGORY_LABELS, formatPrice } from '../utils/format'
 import { Availability } from './Availability'
 
 export function ProductCard({ product }: { product: Product }) {
+  const { search } = useLocation()
   return (
     <Card sx={{ height: '100%' }}>
-      <CardActionArea component={Link} to={`/products/${product.id}`} sx={{ height: '100%' }}>
+      <CardActionArea
+        component={Link}
+        to={`/products/${product.id}`}
+        state={{ catalog: search }}
+        sx={{ height: '100%' }}
+      >
         <CardContent sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
           <Typography variant="overline" color="text.secondary">
             {CATEGORY_LABELS[product.category]}

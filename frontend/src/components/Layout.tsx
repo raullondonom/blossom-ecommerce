@@ -7,6 +7,7 @@ import Typography from '@mui/material/Typography'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '../store'
 import { logout } from '../store/authSlice'
+import { ScrollToTop } from './ScrollToTop'
 
 function NavLink({ to, label, state }: { to: string; label: string; state?: unknown }) {
   return (
@@ -25,6 +26,7 @@ export function Layout() {
 
   return (
     <>
+      <ScrollToTop />
       <AppBar position="static">
         <Toolbar component="nav" sx={{ flexWrap: 'wrap' }}>
           <NavLink to="/" label="Products" />

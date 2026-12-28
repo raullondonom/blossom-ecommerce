@@ -13,3 +13,7 @@ export interface ProductSearch {
 export async function searchProducts(params: ProductSearch, signal: AbortSignal) {
   return (await api.get<Page<Product>>('/products', { params, signal })).data
 }
+
+export async function getProduct(id: string, signal: AbortSignal) {
+  return (await api.get<Product>(`/products/${id}`, { signal })).data
+}
