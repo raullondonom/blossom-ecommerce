@@ -18,7 +18,7 @@ This document describes how Blossom Shop is designed and why. It is updated when
 
 The browser calls the API with JSON over HTTP. The API is stateless: each private request carries a JWT. Only the API talks to the database.
 
-With Docker Compose, Nginx serves the web client and forwards `/api` to the API, so the browser uses a single origin.
+With Docker Compose, Nginx serves the web client and forwards `/api` and Swagger to the API, so the browser uses a single origin and only one port is needed.
 
 ![Components](diagrams/01-architecture.svg)
 

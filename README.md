@@ -7,9 +7,37 @@ Full-stack e-commerce application to manage products, users and orders.
 | Backend | Java 21, Spring Boot 4, Spring Data JPA, Spring Security, PostgreSQL |
 | Frontend | React 19, TypeScript, Vite, Redux Toolkit, Material UI |
 
-## Run locally
+## Quick start
 
-Requirements: Java 21, Node 20 and Docker.
+The only requirement is Docker, and there is nothing to configure:
+
+```bash
+docker compose up -d
+```
+
+The first run builds the images and takes a few minutes. When the command ends, the shop is ready:
+
+| Address | Content |
+|---|---|
+| http://localhost:8081 | Shop, with demo products and accounts |
+| http://localhost:8081/swagger-ui.html | API documentation |
+
+After changing or updating the code, run `docker compose up -d --build`. `docker compose down` stops it and keeps the data; `docker compose down -v` also removes the data.
+
+### Demo accounts
+
+An empty database starts with 14 products and two accounts:
+
+| Email | Password | Role |
+|---|---|---|
+| `admin@blossom.test` | `BlossomDemo2026` | Administrator: also creates, edits and deletes products |
+| `customer@blossom.test` | `BlossomDemo2026` | Customer |
+
+Their password is public, so never publish this setup on a real server.
+
+## Development
+
+To change the code, run only the database in Docker. This also needs Java 21 and Node 20 or later.
 
 ```bash
 # 1. Database. The first run also creates the keys
@@ -25,22 +53,11 @@ npm install
 npm run dev
 ```
 
-### Demo accounts
-
-An empty database starts with 14 products and two accounts:
-
-| Email | Password | Role |
-|---|---|---|
-| `admin@blossom.test` | `BlossomDemo2026` | Administrator: also creates, edits and deletes products |
-| `customer@blossom.test` | `BlossomDemo2026` | Customer |
-
-`./mvnw spring-boot:run` creates them. Their password is public, so never use that command on a real server.
-
 ### Settings
 
-There is nothing to configure. The first `docker compose up` creates a random database password and token key in `.secrets/`, which git ignores, and later runs keep them. `docker compose down -v` removes the data and starts over.
+The first `docker compose up` creates a random database password and token key, and later runs keep them. They live in a volume, with a copy in `.secrets/`, which git ignores, for running the backend without Docker.
 
-The database listens on port 15432, so it does not clash with a PostgreSQL already installed on 5432. This and other optional settings are in `.env.example` and `frontend/.env.example`.
+If port 8081 or 15432 (database) is taken, change `WEB_PORT` or `DB_PORT`. These and other optional settings are in `.env.example` and `frontend/.env.example`.
 
 On a real server, build the backend with `./mvnw package` and start it with `java -jar target/ecommerce-0.0.1-SNAPSHOT.jar`, which creates no demo accounts. Give it its own `JWT_SECRET`, `DB_URL`, `DB_USER` and `DB_PASSWORD` as environment variables; they override the generated keys. Every account registers as a customer; to create the first administrator, run `UPDATE users SET role = 'ADMIN' WHERE email = '...'` in the database and sign in again.
 
@@ -53,7 +70,7 @@ On a real server, build the backend with `./mvnw package` and start it with `jav
 
 ## API documentation
 
-Swagger UI: http://localhost:8080/swagger-ui.html
+Swagger UI: http://localhost:8081/swagger-ui.html with Docker, or http://localhost:8080/swagger-ui.html in development.
 
 To use the private endpoints, sign in with `POST /api/auth/login`, copy the `token` and paste it in **Authorize**.
 
