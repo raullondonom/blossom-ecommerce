@@ -93,6 +93,10 @@ The end-to-end tests (`test:e2e`) need Google Chrome and the shop running in Doc
 | Frontend: Vitest and Testing Library | 35 | 98% | 95% |
 | Full application: Playwright | 2 | | |
 
+### Code quality
+
+`sonar-project.properties` analyzes the backend and the frontend as one SonarQube project. Run `./mvnw verify dependency:copy-dependencies` from `backend` and `npm run test:coverage` from `frontend`. Then run `sonar-scanner` from the root, with `SONAR_HOST_URL` and `SONAR_TOKEN` set.
+
 ## API
 
 Base path: `/api`. Swagger UI: http://localhost:8081/swagger-ui.html with Docker, or http://localhost:8080/swagger-ui.html in development.
